@@ -16,6 +16,7 @@ elements_subdir(PHZ_SOMBiasCorrection)
 elements_depends_on_subdirs(ElementsKernel)
 elements_depends_on_subdirs(AlexandriaKernel)
 elements_depends_on_subdirs(Table)
+elements_depends_on_subdirs(SOM)
 
 #===============================================================================
 # Add the find_package macro (a pure CMake command) here to locate the
@@ -43,6 +44,8 @@ elements_add_library(PHZ_SOMBiasCorrection src/lib/*.cpp
 #                        LINK_LIBRARIES Boost ElementsExamples
 #                        INCLUDE_DIRS Boost ElementsExamples)
 #===============================================================================
+elements_add_executable(TrainSOM src/program/TrainSOM.cpp
+                     LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 
 #===============================================================================
 # Declare the Boost tests here
@@ -52,9 +55,11 @@ elements_add_library(PHZ_SOMBiasCorrection src/lib/*.cpp
 #                       INCLUDE_DIRS ElementsExamples
 #                       LINK_LIBRARIES ElementsExamples TYPE Boost)
 #===============================================================================
-elements_add_unit_test(SOM_CatalogReader_test tests/src/CatalogReader_test.cpp 
+elements_add_unit_test(SOM_CatalogReader_test tests/src/CatalogReader_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
+                     
+
 #===============================================================================
 # Use the following macro for python modules, scripts and aux files:
 #  elements_install_python_modules()
@@ -73,3 +78,4 @@ elements_add_unit_test(SOM_CatalogReader_test tests/src/CatalogReader_test.cpp
 # Examples:
 #          elements_install_conf_files()
 #===============================================================================
+elements_install_conf_files()
