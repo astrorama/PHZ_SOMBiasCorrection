@@ -17,6 +17,7 @@ elements_depends_on_subdirs(ElementsKernel)
 elements_depends_on_subdirs(AlexandriaKernel)
 elements_depends_on_subdirs(Table)
 elements_depends_on_subdirs(SourceCatalog)
+elements_depends_on_subdirs(Configuration)
 elements_depends_on_subdirs(SOM)
 
 #===============================================================================
@@ -36,7 +37,7 @@ find_package(CCfits)
 #                     PUBLIC_HEADERS ElementsExamples)
 #===============================================================================
 elements_add_library(PHZ_SOMBiasCorrection src/lib/*.cpp
-                     LINK_LIBRARIES ElementsKernel AlexandriaKernel SOM SourceCatalog CCfits Table
+                     LINK_LIBRARIES ElementsKernel AlexandriaKernel SOM Configuration SourceCatalog CCfits Table
                      PUBLIC_HEADERS PHZ_SOMBiasCorrection)
 #===============================================================================
 # Declare the executables here
