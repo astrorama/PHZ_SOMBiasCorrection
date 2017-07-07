@@ -1,0 +1,72 @@
+
+#include <boost/algorithm/string.hpp>
+#include <map>
+#include <string>
+#include <vector>
+#include "ElementsKernel/Logging.h"
+#include "PHZ_SOMBiasCorrection/ProjectCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+
+
+namespace po = boost::program_options;
+namespace fs = boost::filesystem;
+
+namespace Euclid {
+namespace PHZ_SOMBiasCorrection {
+
+static Elements::Logging logger = Elements::Logging::getLogger("ProjectCatalogConfig");
+
+
+static const std::string INPUT_TRAINED_SOM {"input-trained-SOM"};
+static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
+
+ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
+  declareDependency<ColorCatalogConfig>();
+}
+
+auto ProjectCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
+  return {{"Project Catalog options", {
+      {INPUT_TRAINED_SOM.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
+          "Input SOM file"},
+      {OUTPUT_CATALOG_NAME.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
+          "Output Sources-cell attribution catalog name"}
+    }}};
+}
+
+void ProjectCatalogConfig::initialize(const UserValues& args) {
+  if ( args.find(INPUT_TRAINED_SOM) != args.end() ) {
+    m_input_som_file = args.at(INPUT_TRAINED_SOM).as<std::string>();
+  }
+  if (m_input_som_file.size()==0){
+    throw Elements::Exception() << "missing value for argument "<<INPUT_TRAINED_SOM;
+  }
+
+  if ( args.find(OUTPUT_CATALOG_NAME) != args.end() ) {
+    m_output_catalog_name = args.at(OUTPUT_CATALOG_NAME).as<std::string>();
+  }
+  if (m_output_catalog_name.size()==0){
+    throw Elements::Exception() << "missing value for argument "<<OUTPUT_CATALOG_NAME;
+  }
+}
+
+
+std::string ProjectCatalogConfig::getInputSOMFileName() const{
+  if (getCurrentState() < State::INITIALIZED) {
+      throw Elements::Exception() << "getInputSOMFileName() call to uninitialized ProjectCatalogConfig";
+  }
+  return m_input_som_file;
+}
+
+std::string ProjectCatalogConfig::getOutputCatalogName() const{
+  if (getCurrentState() < State::INITIALIZED) {
+      throw Elements::Exception() << "getOutputCatalogName() call to uninitialized ProjectCatalogConfig";
+  }
+  return m_output_catalog_name;
+}
+
+
+} // Configuration namespace
+} // Euclid namespace
+
+
+

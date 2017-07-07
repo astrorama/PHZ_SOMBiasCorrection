@@ -29,7 +29,7 @@ SOMTrainingConfig::SOMTrainingConfig(long manager_id) : Configuration(manager_id
 auto SOMTrainingConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
   return {{"Training SOM options", {
       {OUTPUT_TRAINED_SOM.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
-          "Output SOM file (output ASCII file unless the extension is .fits)"},
+          "Output SOM file"},
       {SOM_GRID_SIZE_X.c_str(), po::value<int>()->default_value(75),
           "Size of the map grid in x (default=75)"},
       {SOM_GRID_SIZE_Y.c_str(), po::value<int>()->default_value(150),
