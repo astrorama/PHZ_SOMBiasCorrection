@@ -16,6 +16,7 @@ elements_subdir(PHZ_SOMBiasCorrection)
 elements_depends_on_subdirs(ElementsKernel)
 elements_depends_on_subdirs(AlexandriaKernel)
 elements_depends_on_subdirs(Table)
+elements_depends_on_subdirs(SourceCatalog)
 elements_depends_on_subdirs(SOM)
 
 #===============================================================================
@@ -35,7 +36,7 @@ find_package(CCfits)
 #                     PUBLIC_HEADERS ElementsExamples)
 #===============================================================================
 elements_add_library(PHZ_SOMBiasCorrection src/lib/*.cpp
-                     LINK_LIBRARIES ElementsKernel AlexandriaKernel CCfits Table
+                     LINK_LIBRARIES ElementsKernel AlexandriaKernel SOM SourceCatalog CCfits Table
                      PUBLIC_HEADERS PHZ_SOMBiasCorrection)
 #===============================================================================
 # Declare the executables here
@@ -46,6 +47,8 @@ elements_add_library(PHZ_SOMBiasCorrection src/lib/*.cpp
 #===============================================================================
 elements_add_executable(TrainSOM src/program/TrainSOM.cpp
                      LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
+elements_add_executable(ProjectCatalog src/program/ProjectCatalog.cpp
+                     LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 
 #===============================================================================
 # Declare the Boost tests here
@@ -55,10 +58,10 @@ elements_add_executable(TrainSOM src/program/TrainSOM.cpp
 #                       INCLUDE_DIRS ElementsExamples
 #                       LINK_LIBRARIES ElementsExamples TYPE Boost)
 #===============================================================================
-elements_add_unit_test(SOM_CatalogReader_test tests/src/CatalogReader_test.cpp
+elements_add_unit_test(SOM_SourcesCellPersistance_test tests/src/SourcesCellPersistance_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
-                     
+
 
 #===============================================================================
 # Use the following macro for python modules, scripts and aux files:

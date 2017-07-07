@@ -26,18 +26,35 @@
 #include <string>
 #include <vector>
 #include <cmath>
+#include <fstream>
 
 #include <boost/program_options.hpp>
 #include "ElementsKernel/ProgramHeaders.h"
 
-#include "PHZ_SOMBiasCorrection/CatalogReader.h"
+#include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "SOM/SOM.h"
 #include "SOM/InitFunc.h"
 #include "SOM/NeighborhoodFunc.h"
 #include "SOM/LearningRestraintFunc.h"
 #include "SOM/SamplingPolicy.h"
 #include "SOM/SOMTrainer.h"
+#include "SOM/serialize.h"
 
+#include "Table/Table.h"
+#include "Table/Row.h"
+
+
+#include "SourceCatalog/AttributeFromRow.h"
+#include "SourceCatalog/Attribute.h"
+#include "SourceCatalog/CatalogFromTable.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
+
+#include "Table/TableReader.h"
+#include "Table/AsciiReader.h"
+#include "Table/FitsReader.h"
+#include "Table/CastVisitor.h"
+#include <utility>
 
 
 namespace po = boost::program_options;
@@ -53,11 +70,6 @@ static Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
 
 
 
-Euclid::SOM::LearningRestraintFunc::Signature powerDecay(double initial_rate) {
-  return [initial_rate](std::size_t iteration, std::size_t total_iterations) -> double {
-    return std::pow(initial_rate, iteration / total_iterations);
-  };
-}
 
 
 class TrainSOM : public Elements::Program {
@@ -75,9 +87,8 @@ public:
     options.add_options()("training-iteration-nb", value<int>()->default_value(200000), "Number of iteration for the training (default=200000)");
 
     options.add_options()("input-id-column", value<std::string>()->default_value("ID"), "Input catalog Id column name (default 'ID')");
-    options.add_options()("input-z-column", value<std::string>()->default_value("z_spec_S15"), "Input catalog redshift column name (default 'z_spec_S15')");
-    options.add_options()("input-mag-columns", value<std::vector<std::string>>(), "Input catalog mag columns name, Colors are computed by taking difference between the seccessive mag");
-    options.add_options()("input-mag-error-columns", value<std::vector<std::string>>(), "Input catalog mag error columns name, to be provided in the same order as the mag");
+    options.add_options()("input-flux-columns", value<std::vector<std::string>>(), "Input catalog flux columns name, Colors are computed by taking difference between the seccessive mag");
+    options.add_options()("input-flux-error-columns", value<std::vector<std::string>>(), "Input catalog flux error columns name, to be provided in the same order as the mag");
 
     return options;
   }
@@ -97,37 +108,67 @@ public:
     auto input_cat =  args["input-catalog"].as<std::string>();
     logger.info("Reading the catalog :" + input_cat);
     std::string id_column =  args["input-id-column"].as<std::string>();
-    std::string z_column =  args["input-z-column"].as<std::string>();
-    std::vector<std::string> mag_columns = args["input-mag-columns"].as<std::vector<std::string>>();
-    std::vector<std::string> err_columns = args["input-mag-error-columns"].as<std::vector<std::string>>();
+    std::vector<std::string> flux_columns = args["input-flux-columns"].as<std::vector<std::string>>();
+    std::vector<std::string> err_columns = args["input-flux-error-columns"].as<std::vector<std::string>>();
 
-    Euclid::PHZ_SOMBiasCorrection::CatalogReader reader{id_column,mag_columns,err_columns,z_column};
-    reader.readCatalogAndComputeColors(input_cat);
+
+    std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>> color_mapping;
+    for (unsigned int i=0; i<flux_columns.size()-1;++i){
+      auto pair_1 = std::make_pair(flux_columns[i],err_columns[i]);
+      auto pair_2 = std::make_pair(flux_columns[i+1],err_columns[i+1]);
+      std::string name = flux_columns[i]+"/"+flux_columns[i+1];
+      auto map = std::make_pair(name, std::make_pair(pair_1,pair_2));
+      color_mapping.push_back(map);
+    }
+
+    // get the reader based on the extention
+    std::unique_ptr<Euclid::Table::TableReader> reader {};
+    if (input_cat.find(".fits") != std::string::npos || input_cat.find(".FITS") != std::string::npos){
+        reader = Euclid::make_unique<Euclid::Table::FitsReader>(input_cat, true);
+    } else {
+        reader = Euclid::make_unique<Euclid::Table::AsciiReader>(input_cat);
+    }
+    auto table = reader->read();
+
+    logger.info("create the colorAft_ptr ");
+    // get the source catalog
+    std::unique_ptr<Euclid::SourceCatalog::AttributeFromRow> colorAft_ptr {
+      new Euclid::PHZ_SOMBiasCorrection::ColorAttributeFromRow {table.getColumnInfo(), color_mapping} };
+
+    logger.info("create the attribute_from_table_vector ");
+    std::vector<std::shared_ptr<Euclid::SourceCatalog::AttributeFromRow>> attribute_from_table_vector;
+
+    attribute_from_table_vector.push_back( std::move(colorAft_ptr) );
+
+    logger.info("Create catalog from Table ");
+    Euclid::SourceCatalog::CatalogFromTable cft {table.getColumnInfo(), id_column, std::move(attribute_from_table_vector)};
+    logger.info("Translate the Table ");
+    Euclid::SourceCatalog::Catalog catalog = cft.createCatalog(table);
+
 
     logger.info("Creating the SOM");
     Euclid::SOM::SOM<7> som {x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
 
     logger.info("Training the map");
 
-
-    const std::vector<std::vector<double>>& trainset = reader.getSourcesColors();
-
-    Euclid::SOM::SOMTrainer trainer { Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3),  powerDecay(0.5)};
-
-    auto weight_func = [](const std::vector<double>& vt) {
-      std::array<double, 7> return_array;
-      std::copy_n(vt.begin(), vt.size(), return_array.begin());
-      return return_array;
-    };
-
-    trainer.train(som, nb_iteration, trainset.begin(), trainset.end(), weight_func, Euclid::SOM::SamplingPolicy::bootstrapFactory(trainset.begin()));
+    Euclid::SOM::SOMTrainer trainer { Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3), Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
 
 
-    logger.info("som(1,3)[0]:"+std::to_string(som(1,3)[0]));
-  /*    auto output_map =  args["output-trainded-SOM"].as<std::string>();
-      logger.info("Save the map to :" + output_map);
-      MapPersistance::WriteToFile(map, output_map);*/
+    trainer.train(som,
+                  nb_iteration,
+                  catalog.begin(),
+                  catalog.end(),
+                  Euclid::PHZ_SOMBiasCorrection::source_weight_func,
+                  Euclid::SOM::SamplingPolicy::bootstrapFactory(catalog.begin()));
 
+
+    auto output_som_file =  args["output-trainded-SOM"].as<std::string>();
+    logger.info("Save the SOM to :" + output_som_file);
+
+    {
+      std::ofstream output( output_som_file, std::ios::binary );
+      Euclid::SOM::somBinaryExport(output, som);
+    }
 
     logger.info("#");
     logger.info("# Exiting mainMethod()");

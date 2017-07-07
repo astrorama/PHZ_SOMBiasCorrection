@@ -1,0 +1,79 @@
+/*
+ * Copyright (C) 2012-2020 Euclid Science Ground Segment
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 3.0 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this library; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ */
+
+/**
+ * @file PHZ_SOMBiasCorrection/AdditionalFunc.h
+ * @date 06/07/17
+ * @author fdubath
+ */
+
+#ifndef _PHZ_SOM_BIAS_CORRECTION_ADDITIONALFUNC_H
+#define _PHZ_SOM_BIAS_CORRECTION_ADDITIONALFUNC_H
+
+#include <vector>
+#include <string>
+#include "SOM/LearningRestraintFunc.h"
+#include "SourceCatalog/Source.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "SourceCatalog/Source.h"
+
+namespace Euclid{
+namespace PHZ_SOMBiasCorrection {
+
+Euclid::SOM::LearningRestraintFunc::Signature powerDecay(double initial_rate) {
+  return [initial_rate](std::size_t iteration, std::size_t total_iterations) -> double {
+    return std::pow(initial_rate, iteration / total_iterations);
+  };
+}
+
+auto weight_func = [](const std::vector<double>& vt) {
+    std::array<double, 7> return_array;
+    std::copy_n(vt.begin(), vt.size(), return_array.begin());
+    return return_array;
+  };
+
+auto source_weight_func = [](const SourceCatalog::Source&  src ) {
+    std::array<double, 7> return_array;
+
+    int i=0;
+    for (auto color_iter = src.getAttribute<Color>()->begin();color_iter != src.getAttribute<Color>()->end();++color_iter ){
+      return_array[i]=(*color_iter).color;
+      ++i;
+    }
+
+    return return_array;
+  };
+
+auto source_error_func = [](const SourceCatalog::Source& src ) {
+    std::array<double, 7> return_array;
+
+    int i=0;
+    for (auto color_iter = src.getAttribute<Color>()->begin();color_iter != src.getAttribute<Color>()->end();++color_iter ){
+         return_array[i]=(*color_iter).error;
+         ++i;
+    }
+
+    return return_array;
+  };
+
+
+
+} /* namespace PHZ_SOMBiasCorrection */
+}
+
+#endif
