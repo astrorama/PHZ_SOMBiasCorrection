@@ -1,6 +1,14 @@
-/build.*
+ld.*
+/InstallArea
 /.settings
 /.cproject
+/.project
+/.pydevproject
+/*.log
+/.agignore
+/.sonar
+/PAQA
+/sonar-project.properties
 /.project
 
 
