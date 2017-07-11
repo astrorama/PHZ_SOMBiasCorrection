@@ -6,6 +6,7 @@
 #include "ElementsKernel/Logging.h"
 #include "PHZ_SOMBiasCorrection/ProjectCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/PdzCatalogConfig.h"
 
 
 namespace po = boost::program_options;
@@ -22,6 +23,7 @@ static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
 
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<ColorCatalogConfig>();
+  declareDependency<PdzCatalogConfig>();
 }
 
 auto ProjectCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
