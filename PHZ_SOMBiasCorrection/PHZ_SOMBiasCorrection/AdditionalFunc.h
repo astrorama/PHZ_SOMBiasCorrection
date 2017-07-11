@@ -31,6 +31,7 @@
 #include "SourceCatalog/Source.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
 #include "SourceCatalog/Source.h"
+#include "SourceCatalog/SourceAttributes/Pdf.h"
 
 namespace Euclid{
 namespace PHZ_SOMBiasCorrection {
@@ -70,6 +71,18 @@ auto source_error_func = [](const SourceCatalog::Source& src ) {
 
     return return_array;
   };
+
+
+auto adder = [](std::vector<double>& cell, const SourceCatalog::Source& src) {
+   auto source_iter = src.getAttribute<SourceCatalog::Pdf<double>>()->getPdf("PDZ").begin();
+   auto cell_iter =cell.begin();
+   while (cell_iter != cell.end()){
+     *cell_iter += *source_iter;
+     ++cell_iter;
+     ++source_iter;
+   }
+  };
+
 
 
 
