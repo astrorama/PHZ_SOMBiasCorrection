@@ -1,0 +1,117 @@
+/*
+ * Copyright (C) 2012-2020 Euclid Science Ground Segment
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 3.0 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this library; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ */
+
+/**
+ * @file src/program/TrainSOM.cpp
+ * @date 07/05/17
+ * @author fdubath
+ */
+
+#include <map>
+#include <string>
+#include <vector>
+
+#include <boost/program_options.hpp>
+#include "ElementsKernel/ProgramHeaders.h"
+
+#include "Configuration/Utils.h"
+#include "Configuration/ConfigManager.h"
+#include "Configuration/CatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
+
+#include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
+#include "SOM/SOM.h"
+#include "SOM/InitFunc.h"
+#include "SOM/NeighborhoodFunc.h"
+#include "SOM/LearningRestraintFunc.h"
+#include "SOM/SamplingPolicy.h"
+#include "SOM/SOMTrainer.h"
+#include "SOM/serialize.h"
+
+#include <utility>
+
+
+namespace po = boost::program_options;
+
+using boost::program_options::options_description;
+using boost::program_options::variable_value;
+using boost::program_options::value;
+
+
+static Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
+
+
+
+static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
+
+
+
+class TrainSOM : public Elements::Program {
+
+public:
+
+  options_description defineSpecificProgramOptions() override {
+    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
+    config_manager.registerConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>();
+    return config_manager.closeRegistration();
+  }
+
+  Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
+
+    Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
+
+    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
+    config_manager.initialize(args);
+
+    auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
+
+    logger.info("Creating the SOM");
+    auto x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
+    auto y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
+
+    Euclid::SOM::SOM<7> som {x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
+
+    logger.info("Training the map");
+    Euclid::SOM::SOMTrainer trainer { Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3), Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
+
+    auto nb_iteration = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getIterationNumber();
+    trainer.train(som,
+                  nb_iteration,
+                  catalog.begin(),
+                  catalog.end(),
+                  Euclid::PHZ_SOMBiasCorrection::source_weight_func,
+                  Euclid::SOM::SamplingPolicy::bootstrapFactory(catalog.begin()));
+
+
+    auto output_som_file = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getOutputFileName();
+    logger.info("Save the SOM to :" + output_som_file);
+
+    {
+      std::ofstream output( output_som_file, std::ios::binary );
+      Euclid::SOM::somBinaryExport(output, som);
+    }
+
+    return Elements::ExitCode::OK;
+  }
+
+};
+
+MAIN_FOR(TrainSOM)
+
+
+

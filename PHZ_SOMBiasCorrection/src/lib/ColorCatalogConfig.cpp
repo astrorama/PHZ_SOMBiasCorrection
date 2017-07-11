@@ -1,0 +1,72 @@
+
+#include <boost/algorithm/string.hpp>
+#include <map>
+#include <string>
+#include <vector>
+#include "ElementsKernel/Logging.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
+#include "Configuration/CatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+
+
+namespace po = boost::program_options;
+namespace fs = boost::filesystem;
+
+namespace Euclid {
+namespace PHZ_SOMBiasCorrection {
+
+static Elements::Logging logger = Elements::Logging::getLogger("ColorCatalogConfig");
+
+
+static const std::string COLOR_DEFINITION {"color-definition"};
+
+ColorCatalogConfig::ColorCatalogConfig(long manager_id) : Configuration(manager_id) {
+  declareDependency<Euclid::Configuration::CatalogConfig>();
+}
+
+auto ColorCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
+  return {{"Input catalog options", {
+      {COLOR_DEFINITION.c_str(), po::value<std::vector<std::string>>()->default_value(std::vector<std::string>{}, ""),
+          "A list of color to be computed from the flux. each color must follow <colorName>,<flux_1>,<error_1>,<flux_2>,<error_2>"}
+    }}};
+}
+
+void ColorCatalogConfig::initialize(const UserValues& args) {
+  auto color_definition = args.at(COLOR_DEFINITION).as<std::vector<std::string>>();
+
+  auto column_info = getDependency<Euclid::Configuration::CatalogConfig>().getColumnInfo();
+
+  std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>> color_mapping;
+
+  if (color_definition.size()==0){
+    throw Elements::Exception() << "At least one color must be defined";
+  }
+  
+  for (auto color :  color_definition){
+    std::vector<std::string> chunks;
+    boost::algorithm::split(chunks, color, boost::is_any_of(","));
+    if (chunks.size()!=5){
+      throw Elements::Exception() << "Miss-formed color definition :"<<color;
+    }
+
+    auto name = chunks[0];
+    auto pair_1 = std::make_pair(chunks[1],chunks[2]);
+    auto pair_2 = std::make_pair(chunks[3],chunks[4]);
+    auto columns = std::make_pair(pair_1,pair_2);
+    color_mapping.push_back(std::make_pair(name,columns));
+  }
+
+  // Add the row handler to parse the colors
+  std::shared_ptr<SourceCatalog::AttributeFromRow> handler_ptr {
+    new PHZ_SOMBiasCorrection::ColorAttributeFromRow {column_info,
+                                                   std::move(color_mapping)}
+  };
+  getDependency<Euclid::Configuration::CatalogConfig>().addAttributeHandler(std::move(handler_ptr));
+}
+
+
+} // Configuration namespace
+} // Euclid namespace
+
+
+
