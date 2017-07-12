@@ -42,6 +42,7 @@ public:
 
 
   std::string getOutputCatalogName() const;
+  std::string getOutputCellPDZName() const;
   std::string getInputSOMFileName() const;
 
 
@@ -50,6 +51,7 @@ private:
 
   std::string m_input_som_file = "";
   std::string m_output_catalog_name = "";
+  std::string m_output_cell_pdz_name = "";
 
 
 }; /* End of ProjectCatalogConfig class */

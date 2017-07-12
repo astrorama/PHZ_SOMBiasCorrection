@@ -55,6 +55,7 @@
 #include "SourceCatalog/SourceAttributes/Pdf.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
+#include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
 
 #include "Table/TableReader.h"
 #include "Table/AsciiReader.h"
@@ -85,9 +86,6 @@ public:
     config_manager.registerConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>();
     return config_manager.closeRegistration();
   }
-
-
-
 
   Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
 
@@ -134,9 +132,10 @@ public:
                                                              std::vector<double>(pdf_size,0.));
 
 
-//for( auto cell : projected_grid){
-//  logger.info(std::to_string(cell[300]));
-//}
+    auto output_pdf_cell =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getOutputCellPDZName();
+    logger.info("Save the stacked pdfto :" + output_pdf_cell);
+    Euclid::PHZ_SOMBiasCorrection::pdfGridFitsExport(output_pdf_cell,projected_grid);
+
 
     logger.info("#");
     logger.info("# Exiting mainMethod()");
