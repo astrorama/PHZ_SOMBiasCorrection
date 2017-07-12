@@ -20,7 +20,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ProjectCatalogCo
 
 static const std::string INPUT_TRAINED_SOM {"input-trained-SOM"};
 static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
-static const std::string OUTPUT_PDFS_NAME {"output-cell-pdf"};
+static const std::string OUTPUT_PDFS_NAME {"output-som-pdz"};
 
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<ColorCatalogConfig>();
