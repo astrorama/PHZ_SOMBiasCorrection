@@ -20,6 +20,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ProjectCatalogCo
 
 static const std::string INPUT_TRAINED_SOM {"input-trained-SOM"};
 static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
+static const std::string OUTPUT_PDFS_NAME {"output-som-pdz"};
 
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<ColorCatalogConfig>();
@@ -31,7 +32,9 @@ auto ProjectCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDe
       {INPUT_TRAINED_SOM.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
           "Input SOM file"},
       {OUTPUT_CATALOG_NAME.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
-          "Output Sources-cell attribution catalog name"}
+          "Output Sources-cell attribution catalog name"},
+      {OUTPUT_PDFS_NAME.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
+          "Output co-added PDZ for each cell (fits file)"}
     }}};
 }
 
@@ -49,6 +52,13 @@ void ProjectCatalogConfig::initialize(const UserValues& args) {
   if (m_output_catalog_name.size()==0){
     throw Elements::Exception() << "missing value for argument "<<OUTPUT_CATALOG_NAME;
   }
+
+  if ( args.find(OUTPUT_PDFS_NAME) != args.end() ) {
+    m_output_cell_pdz_name = args.at(OUTPUT_PDFS_NAME).as<std::string>();
+   }
+   if (m_output_cell_pdz_name.size()==0){
+     throw Elements::Exception() << "missing value for argument "<<OUTPUT_PDFS_NAME;
+   }
 }
 
 
@@ -66,6 +76,12 @@ std::string ProjectCatalogConfig::getOutputCatalogName() const{
   return m_output_catalog_name;
 }
 
+std::string ProjectCatalogConfig::getOutputCellPDZName() const{
+  if (getCurrentState() < State::INITIALIZED) {
+      throw Elements::Exception() << "getOutputCellPDZName() call to uninitialized ProjectCatalogConfig";
+  }
+  return m_output_cell_pdz_name;
+}
 
 } // Configuration namespace
 } // Euclid namespace

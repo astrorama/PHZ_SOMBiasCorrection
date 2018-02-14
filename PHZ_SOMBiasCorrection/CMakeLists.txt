@@ -50,6 +50,8 @@ elements_add_executable(TrainSOM src/program/TrainSOM.cpp
                      LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 elements_add_executable(ProjectCatalog src/program/ProjectCatalog.cpp
                      LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
+elements_add_executable(MergeSomPdz src/program/MergeSomPdz.cpp
+                     LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 
 #===============================================================================
 # Declare the Boost tests here
