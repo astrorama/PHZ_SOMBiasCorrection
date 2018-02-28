@@ -25,6 +25,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <fstream>
 
 #include <boost/program_options.hpp>
 #include "ElementsKernel/ProgramHeaders.h"
