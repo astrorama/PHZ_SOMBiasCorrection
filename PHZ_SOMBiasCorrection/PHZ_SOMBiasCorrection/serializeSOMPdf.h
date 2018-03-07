@@ -34,7 +34,7 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
 
   // build the columns list
     std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
-             Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(long)),
+             Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(int)),
              Euclid::Table::ColumnInfo::info_type("CO_ADDED_PDZ", typeid(std::vector<double>))
     };
 
@@ -84,7 +84,7 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
   long x=0;
   long y=0;
   for (auto& row : table){
-    long bias_id = boost::get<long>(row["BIAS_ID"]);
+    long bias_id = boost::get<int>(row["BIAS_ID"]);
     auto coo = splitBiasId(bias_id);
     if (coo.first>x){
       x=coo.first;
@@ -107,7 +107,7 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
   }
 
   for (auto& row : table){
-     long bias_id = boost::get<long>(row["BIAS_ID"]);
+     long bias_id = boost::get<int>(row["BIAS_ID"]);
      auto coo = splitBiasId(bias_id);
      auto& w_arr = result(coo.first,coo.second);
      for (std::size_t w_i = 0; w_i < pdf_size; ++w_i) {

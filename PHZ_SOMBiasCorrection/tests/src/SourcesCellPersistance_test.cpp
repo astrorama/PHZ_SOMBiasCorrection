@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE( nominal_test ) {
   BOOST_CHECK_EQUAL(table.getColumnInfo()->size(),2);
   int i=0;
   for (auto& row : table){
-      BOOST_CHECK_EQUAL( sources_id[i], boost::apply_visitor(Table::CastVisitor<long>{},row["OBJECT_ID"]));
+      BOOST_CHECK_EQUAL( sources_id[i], boost::apply_visitor(Table::CastVisitor<int>{},row["OBJECT_ID"]));
       BOOST_CHECK_EQUAL( sources_cell[i].first*10000 + sources_cell[i].second, boost::apply_visitor(Table::CastVisitor<long>{},row["BIAS_MAP_ID"]));
       ++i;
   }

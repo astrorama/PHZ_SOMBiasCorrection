@@ -55,7 +55,7 @@ namespace PHZ_SOMBiasCorrection {
    // build the columns list
    std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
             Euclid::Table::ColumnInfo::info_type("OBJECT_ID", typeid(long)),
-            Euclid::Table::ColumnInfo::info_type("BIAS_MAP_ID", typeid(long))
+            Euclid::Table::ColumnInfo::info_type("BIAS_MAP_ID", typeid(int))
    };
 
    std::shared_ptr<Euclid::Table::ColumnInfo> column_info {new Euclid::Table::ColumnInfo {info_list}};
