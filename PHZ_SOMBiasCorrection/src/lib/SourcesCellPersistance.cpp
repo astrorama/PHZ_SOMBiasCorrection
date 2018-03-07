@@ -36,46 +36,46 @@ namespace Euclid{
 namespace PHZ_SOMBiasCorrection {
 
 
- void SourcesCellPersistance::WriteToFile(const std::vector<long>& sources_id, 
-                          const std::vector<std::pair<unsigned int, unsigned int>>& sources_cell, 
+ void SourcesCellPersistance::WriteToFile(const std::vector<long>& sources_id,
+                          const std::vector<std::pair<unsigned int, unsigned int>>& sources_cell,
                           std::string path){
     if (sources_id.size()!=sources_cell.size()){
                  throw Elements::Exception("sources_id and sources_cell vectors must have the same number of elements.");
          }
-        
-     
+
+
    // get the writer based on the extention
    std::unique_ptr<Table::TableWriter> writer {};
    if (path.find(".fits") != std::string::npos || path.find(".FITS") != std::string::npos){
        writer = make_unique<Table::FitsWriter>(path, true);
    } else {
        writer = make_unique<Table::AsciiWriter>(path);
-   }   
-   
+   }
+
    // build the columns list
    std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
-            Euclid::Table::ColumnInfo::info_type("ID", typeid(long)),
-            Euclid::Table::ColumnInfo::info_type("CELL_COO_X", typeid(int)),
-            Euclid::Table::ColumnInfo::info_type("CELL_COO_Y", typeid(int))};
-            
+            Euclid::Table::ColumnInfo::info_type("OBJECT_ID", typeid(long)),
+            Euclid::Table::ColumnInfo::info_type("BIAS_MAP_ID", typeid(long))
+   };
+
    std::shared_ptr<Euclid::Table::ColumnInfo> column_info {new Euclid::Table::ColumnInfo {info_list}};
-         
+
    // build the row list
    std::vector<Table::Row> row_list {};
    for (unsigned int i=0;i<sources_id.size();++i){
       std::vector<Euclid::Table::Row::cell_type> values {
                     long(sources_id[i]),
-                    int(sources_cell[i].first), 
-                    int(sources_cell[i].second)};
+                     long(sources_cell[i].first*10000 + sources_cell[i].second)
+      };
       Euclid::Table::Row row {values, column_info};
       row_list.push_back(row);
    }
-      
+
    // write the data
    Table::Table out_table {row_list};
-   writer->addData(out_table);                      
+   writer->addData(out_table);
 }
-      
+
 } // PHZ_SOMBiasCorrection namespace
 }
 

@@ -4,11 +4,18 @@
 #define _PHZ_SOM_BIAS_CORRECTION_SERIALIZESOMPDF_H
 
 #include <iostream>
+#include <string>
 #include <CCfits/CCfits>
 #include "ElementsKernel/Exception.h"
 #include "SOM/SOMProjector.h"
 #include "SOM/_impl/ImplTools.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
+#include "Table/TableWriter.h"
+#include "Table/AsciiWriter.h"
+#include "Table/FitsWriter.h"
+#include "Table/FitsReader.h"
+#include "Table/Table.h"
+#include "Table/Row.h"
 
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
@@ -16,48 +23,80 @@ namespace PHZ_SOMBiasCorrection {
 
 void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::ProjectGrid<std::vector<double>>& grid) {
 
-  // Create the output file and the array HDU
-  int n_axes = 3;
-  std::size_t x = grid.getAxis<0>().size();
-  std::size_t y = grid.getAxis<1>().size();
-  std::size_t pdf_size = grid.begin()->size();
 
-  long ax_sizes[3] = {(long)x, (long)y, (long)pdf_size};
-  CCfits::FITS fits (filename, DOUBLE_IMG, n_axes, ax_sizes);
+  // get the writer based on the extention
+     std::unique_ptr<Table::TableWriter> writer {};
+     if (filename.find(".fits") != std::string::npos || filename.find(".FITS") != std::string::npos){
+         writer = make_unique<Table::FitsWriter>(filename, true);
+     } else {
+         writer = make_unique<Table::AsciiWriter>(filename);
+     }
 
-  // Create a valarray with the projected PDF data
-  std::size_t total_size = x * y * pdf_size;
-  std::valarray<double> data (total_size);
-  int i = 0;
-  for (std::size_t w_i = 0; w_i < pdf_size; ++w_i) {
-    for (auto& w_arr : grid) {
-      data[i] = w_arr[w_i];
-      ++i;
+  // build the columns list
+    std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
+             Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(long)),
+             Euclid::Table::ColumnInfo::info_type("CO_ADDED_PDZ", typeid(std::vector<double>))
+    };
+
+    std::shared_ptr<Euclid::Table::ColumnInfo> column_info {new Euclid::Table::ColumnInfo {info_list}};
+
+
+
+
+    // build the row list
+    std::vector<Table::Row> row_list {};
+    for(auto iter=grid.begin(); iter!=grid.end(); ++iter) {
+        long id = iter.axisValue<0>()*10000+iter.axisValue<1>();
+        std::vector<Euclid::Table::Row::cell_type>  values {
+          long(id),
+          std::vector<double>(*iter)
+        };
+        Euclid::Table::Row row {values, column_info};
+        row_list.push_back(row);
     }
-  }
-  fits.pHDU().write(1, total_size, data);
+
+    std::size_t x = grid.getAxis<0>().size();
+    std::size_t y = grid.getAxis<1>().size();
+    std::size_t pdf_size = grid.begin()->size();
+
+    writer->addComment("X_AXIS_SIZE : " + std::to_string(x));
+    writer->addComment("Y_AXIS_SIZE : " + std::to_string(y));
+    writer->addComment("PDF_SIZE : " + std::to_string(pdf_size));
+
+    // write the data
+    Table::Table out_table {row_list};
+    writer->addData(out_table);
+
 
 }
 
+std::pair<long,long> splitBiasId(long bias_id){
+   long x = bias_id/10000;
+   long y = bias_id % 10000;
+   return std::make_pair(x,y);
+}
+
+
 SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std::string& filename) {
 
-  CCfits::FITS fits (filename, CCfits::Read);
-
-  // Check that the type of the DistFunc is correct
-  std::string dist_func_type;
-
-  // Get the dimensions of the data in the file
-  if (fits.pHDU().axes() != 3) {
-    throw Elements::Exception() << "Data array in file " << filename << " does not have 3 dimensions";
+  auto reader = Table::FitsReader(filename);
+  auto table = reader.read();
+  long x=0;
+  long y=0;
+  for (auto& row : table){
+    long bias_id = boost::get<long>(row["BIAS_ID"]);
+    auto coo = splitBiasId(bias_id);
+    if (coo.first>x){
+      x=coo.first;
+    }
+    if (coo.second>y){
+      y=coo.second;
+    }
   }
+  ++x;
+  ++y;
 
-  std::size_t x = fits.pHDU().axis(0);
-  std::size_t y = fits.pHDU().axis(1);
-  std::size_t pdf_size = fits.pHDU().axis(2);
-
-  // Read the data from the file
-  std::valarray<double> data;
-  fits.pHDU().read(data);
+  std::size_t pdf_size = boost::get<std::vector<double>>((*table.begin())["CO_ADDED_PDZ"]).size();
 
   // Copy the data in a SOM object
   SOM::SOMProjector::ProjectGrid<std::vector<double>> result {SOM::ImplTools::indexAxis("X", x), SOM::ImplTools::indexAxis("Y", y)};
@@ -67,15 +106,20 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
      cell = init_cell;
   }
 
-  int i = 0;
-  for (std::size_t w_i = 0; w_i < pdf_size; ++w_i) {
-    for (auto& w_arr : result) {
-      w_arr[w_i] = data[i];
-      ++i;
-    }
+  for (auto& row : table){
+     long bias_id = boost::get<long>(row["BIAS_ID"]);
+     auto coo = splitBiasId(bias_id);
+     auto& w_arr = result(coo.first,coo.second);
+     for (std::size_t w_i = 0; w_i < pdf_size; ++w_i) {
+       w_arr[w_i] = boost::get<std::vector<double>>(row["CO_ADDED_PDZ"])[w_i];
+     }
   }
 
+
   return std::move(result);
+
+
+
 }
 
 }
