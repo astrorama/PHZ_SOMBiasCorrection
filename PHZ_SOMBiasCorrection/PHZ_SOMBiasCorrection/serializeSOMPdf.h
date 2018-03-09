@@ -46,9 +46,9 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
     // build the row list
     std::vector<Table::Row> row_list {};
     for(auto iter=grid.begin(); iter!=grid.end(); ++iter) {
-        long id = iter.axisValue<0>()*10000+iter.axisValue<1>();
+        int id = iter.axisValue<0>()*10000+iter.axisValue<1>();
         std::vector<Euclid::Table::Row::cell_type>  values {
-          long(id),
+          int(id),
           std::vector<double>(*iter)
         };
         Euclid::Table::Row row {values, column_info};

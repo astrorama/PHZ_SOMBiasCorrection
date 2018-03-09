@@ -41,16 +41,14 @@ public:
   void initialize(const UserValues& args) override;
 
 
-  std::string getInputSOMPDZName1() const;
-  std::string getInputSOMPDZName2() const;
+  std::vector<std::string> getInputSOMPDZfiles() const;
   std::string getOutputSOMPDZName() const;
 
 
 
 private:
 
-  std::string m_input_1_file = "";
-  std::string m_input_2_file = "";
+  std::vector<std::string> m_input_files;
   std::string m_output_file = "";
 
 

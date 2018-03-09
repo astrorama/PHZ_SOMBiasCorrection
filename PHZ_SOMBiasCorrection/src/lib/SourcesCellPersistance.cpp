@@ -65,7 +65,7 @@ namespace PHZ_SOMBiasCorrection {
    for (unsigned int i=0;i<sources_id.size();++i){
       std::vector<Euclid::Table::Row::cell_type> values {
                     long(sources_id[i]),
-                     long(sources_cell[i].first*10000 + sources_cell[i].second)
+                     int(sources_cell[i].first*10000 + sources_cell[i].second)
       };
       Euclid::Table::Row row {values, column_info};
       row_list.push_back(row);
