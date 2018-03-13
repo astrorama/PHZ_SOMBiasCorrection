@@ -118,9 +118,63 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
 
   return std::move(result);
 
+}
+
+
+void specZGridFitsExport(const std::string& filename, const SOM::SOMProjector::ProjectGrid<std::pair<double,double>>& grid) {
+
+
+  // get the writer based on the extention
+     std::unique_ptr<Table::TableWriter> writer {};
+     if (filename.find(".fits") != std::string::npos || filename.find(".FITS") != std::string::npos){
+         writer = make_unique<Table::FitsWriter>(filename, true);
+     } else {
+         writer = make_unique<Table::AsciiWriter>(filename);
+     }
+
+  // build the columns list
+    std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
+             Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(int)),
+             Euclid::Table::ColumnInfo::info_type("SPEC_Z", typeid(double))
+    };
+
+    std::shared_ptr<Euclid::Table::ColumnInfo> column_info {new Euclid::Table::ColumnInfo {info_list}};
+
+
+
+
+    // build the row list
+    std::vector<Table::Row> row_list {};
+    for(auto iter=grid.begin(); iter!=grid.end(); ++iter) {
+        int id = iter.axisValue<0>()*10000+iter.axisValue<1>();
+
+        auto pair = *iter;
+        double mean_z = -99;
+        if (pair.second>0){
+          mean_z=pair.first/pair.second;
+        }
+        std::vector<Euclid::Table::Row::cell_type>  values {
+          int(id),
+          double(mean_z)
+        };
+        Euclid::Table::Row row {values, column_info};
+        row_list.push_back(row);
+    }
+
+    std::size_t x = grid.getAxis<0>().size();
+    std::size_t y = grid.getAxis<1>().size();
+
+    writer->addComment("X_AXIS_SIZE : " + std::to_string(x));
+    writer->addComment("Y_AXIS_SIZE : " + std::to_string(y));
+
+    // write the data
+    Table::Table out_table {row_list};
+    writer->addData(out_table);
 
 
 }
+
+
 
 }
 }

@@ -1,0 +1,147 @@
+/*
+ * Copyright (C) 2012-2020 Euclid Science Ground Segment
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 3.0 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this library; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ */
+
+/**
+ * @file src/program/ComputeSomMeanSpecZ.cpp
+ * @date 07/06/17
+ * @author fdubath
+ */
+
+#include <map>
+#include <string>
+#include <fstream>
+
+#include <boost/program_options.hpp>
+#include "ElementsKernel/ProgramHeaders.h"
+
+#include "Configuration/Utils.h"
+#include "Configuration/ConfigManager.h"
+#include "Configuration/CatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/ComputeSomMeanSpecZConfig.h"
+
+
+#include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
+#include "PHZ_SOMBiasCorrection/SourcesCellPersistance.h"
+
+#include "SOM/SOM.h"
+#include "SOM/InitFunc.h"
+#include "SOM/NeighborhoodFunc.h"
+#include "SOM/LearningRestraintFunc.h"
+#include "SOM/SamplingPolicy.h"
+#include "SOM/serialize.h"
+#include "SOM/SOMProjector.h"
+#include "Table/Table.h"
+#include "Table/Row.h"
+
+
+#include "SourceCatalog/AttributeFromRow.h"
+#include "SourceCatalog/Attribute.h"
+#include "SourceCatalog/CatalogFromTable.h"
+#include "SourceCatalog/SourceAttributes/Pdf.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
+#include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
+
+#include "Table/TableReader.h"
+#include "Table/AsciiReader.h"
+#include "Table/FitsReader.h"
+#include "Table/CastVisitor.h"
+#include <utility>
+
+
+
+
+namespace po = boost::program_options;
+
+using boost::program_options::options_description;
+using boost::program_options::variable_value;
+using boost::program_options::value;
+
+
+static Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSpecZ");
+
+static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
+
+class ComputeSomMeanSpecZ : public Elements::Program {
+
+public:
+
+  options_description defineSpecificProgramOptions() override {
+    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
+    config_manager.registerConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>();
+    return config_manager.closeRegistration();
+  }
+
+  Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
+
+    Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSpecZ");
+
+    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
+    config_manager.initialize(args);
+
+    auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
+
+
+    auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
+    logger.info("Reading the SOM from :" + input_som);
+    std::ifstream bin_file_stream( input_som, std::ios::binary );
+    auto som = Euclid::SOM::somBinaryImport<7>(bin_file_stream);
+
+    logger.info("Computing to which cell the sources belong to:");
+
+
+    std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
+    std::vector<long> source_ids;
+    for (auto& source : catalog){
+      auto bmu_result = som.findBMU(source,
+                                    Euclid::PHZ_SOMBiasCorrection::source_weight_func,
+                                    Euclid::PHZ_SOMBiasCorrection::source_error_func);
+      cell_atribution.push_back(std::make_pair(std::get<0>(bmu_result),std::get<1>(bmu_result)));
+      source_ids.push_back(source.getId());
+    }
+
+    logger.info("Compute the mean spec Z into the cells:");
+
+
+    auto projected_grid = Euclid::SOM::SOMProjector::project<std::pair<double,double>>(som,
+                                                             catalog.begin(),
+                                                             catalog.end(),
+                                                             Euclid::PHZ_SOMBiasCorrection::source_weight_func,
+                                                             Euclid::PHZ_SOMBiasCorrection::source_error_func,
+                                                             Euclid::PHZ_SOMBiasCorrection::specZAdder,
+                                                             std::make_pair(0.,0.));
+
+
+    auto output_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getOutputSpecZCatalogName();
+    logger.info("Save the  mean spec Z to :" + output_name);
+    Euclid::PHZ_SOMBiasCorrection::specZGridFitsExport(output_name,projected_grid);
+
+
+    logger.info("#");
+    logger.info("# Exiting mainMethod()");
+    logger.info("#");
+
+    return Elements::ExitCode::OK;
+  }
+
+};
+
+MAIN_FOR(ComputeSomMeanSpecZ)
+
+
+
