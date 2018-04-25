@@ -32,6 +32,7 @@
 #include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
 #include "SourceCatalog/Source.h"
 #include "SourceCatalog/SourceAttributes/Pdf.h"
+#include "SourceCatalog/SourceAttributes/SpectroscopicRedshift.h"
 
 namespace Euclid{
 namespace PHZ_SOMBiasCorrection {
@@ -83,6 +84,13 @@ auto adder = [](std::vector<double>& cell, const SourceCatalog::Source& src) {
    }
   };
 
+
+
+auto specZAdder = [](std::pair<double, double>& cell, const SourceCatalog::Source& src) {
+   auto source_spec_z = src.getAttribute<SourceCatalog::SpectroscopicRedshift>()->getValue();
+   cell.first+=source_spec_z;
+   cell.second+=1;
+  };
 
 
 

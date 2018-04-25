@@ -65,6 +65,25 @@ public:
      return config_manager.closeRegistration();
   }
 
+
+  void checkCompatibility(std::size_t x, std::size_t y, std::size_t pdf_size, const Euclid::SOM::SOMProjector::ProjectGrid<std::vector<double>>& grid){
+       std::size_t x_1 = grid.getAxis<0>().size();
+       std::size_t y_1 = grid.getAxis<1>().size();
+       std::size_t pdf_size_1 = grid.begin()->size();
+
+       if (x_1!=x) {
+            throw Elements::Exception() << "SOM Grids have not the same x dimention " << x_1 << ", " << x;
+       }
+
+       if (y_1!=y) {
+            throw Elements::Exception() << "SOM Grids have not the same y dimention " << y_1 << ", " << y;
+       }
+
+       if (pdf_size_1!=pdf_size) {
+            throw Elements::Exception() << "PDZ have not the same size " << pdf_size_1 << ", " << pdf_size;
+       }
+  }
+
   Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
 
     Elements::Logging logger = Elements::Logging::getLogger("MergeSomPdz");
@@ -76,63 +95,46 @@ public:
     auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
 
-    auto grid_1_file_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::MergeSomPdzConfig>().getInputSOMPDZName1();
-    logger.info("Reading SOM PDZ file 1 :" + grid_1_file_name);
-    auto grid_1 = Euclid::PHZ_SOMBiasCorrection::pdfGridFitsImport(grid_1_file_name);
+    auto list_files = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::MergeSomPdzConfig>().getInputSOMPDZfiles();
 
-    auto grid_2_file_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::MergeSomPdzConfig>().getInputSOMPDZName2();
-    logger.info("Reading SOM PDZ file 2 :" + grid_2_file_name);
-    auto grid_2 = Euclid::PHZ_SOMBiasCorrection::pdfGridFitsImport(grid_2_file_name);
+    auto file_iter = list_files.begin();
+    logger.info("Reading info from file :" + *file_iter);
+    auto grid = Euclid::PHZ_SOMBiasCorrection::pdfGridFitsImport(*file_iter);
+    std::size_t x = grid.getAxis<0>().size();
+    std::size_t y = grid.getAxis<1>().size();
+    std::size_t pdf_size = grid.begin()->size();
 
+    logger.info("SOM grid has "+std::to_string(x)+ "x" +std::to_string(y) + " cells.");
+    logger.info("Each PDZ contains "+ std::to_string(pdf_size) + " samples.");
 
-    std::size_t x_1 = grid_1.getAxis<0>().size();
-    std::size_t y_1 = grid_1.getAxis<1>().size();
-    std::size_t pdf_size_1 = grid_1.begin()->size();
-
-    std::size_t x_2 = grid_2.getAxis<0>().size();
-    std::size_t y_2 = grid_2.getAxis<1>().size();
-    std::size_t pdf_size_2 = grid_2.begin()->size();
-
-
-
-    if (x_1!=x_2) {
-      throw Elements::Exception() << "SOM Grids have not the same x dimention " << x_1 << ", " << x_2;
-    }
-
-    if (y_1!=y_2) {
-      throw Elements::Exception() << "SOM Grids have not the same y dimention " << y_1 << ", " << y_2;
-    }
-
-    if (pdf_size_1!=pdf_size_2) {
-      throw Elements::Exception() << "PDZ have not the same size " << pdf_size_1 << ", " << pdf_size_2;
-    }
-
-
-    logger.info("SOM grid has "+std::to_string(grid_1.getAxis<0>().size())+ "x" +std::to_string(grid_1.getAxis<1>().size()) + " cells.");
-    logger.info("Each PDZ contains "+ std::to_string(grid_1.begin()->size()) + " samples.");
-
-    auto init_cell = std::vector<double>(pdf_size_1,0.);
-    Euclid::SOM::SOMProjector::ProjectGrid<std::vector<double>> result {Euclid::SOM::ImplTools::indexAxis("X", x_1), Euclid::SOM::ImplTools::indexAxis("Y", y_2)};
+    auto init_cell = std::vector<double>(pdf_size,0.);
+    Euclid::SOM::SOMProjector::ProjectGrid<std::vector<double>> result {Euclid::SOM::ImplTools::indexAxis("X", x), Euclid::SOM::ImplTools::indexAxis("Y", y)};
     for (auto& cell : result) {
        cell = init_cell;
     }
 
-    auto iter_1 = grid_1.begin();
-    auto iter_2 = grid_2.begin();
-    auto iter_res = result.begin();
-    while (iter_res!=result.end()){
-      for ( std::size_t  i=0;i<pdf_size_1;++i){
-        (*iter_res)[i]=(*iter_1)[i]+(*iter_2)[i];
+    while(file_iter!=list_files.end()){
+      logger.info("Adding SOM PDZ file :" + *file_iter);
+      auto grid_added = Euclid::PHZ_SOMBiasCorrection::pdfGridFitsImport(*file_iter);
+      checkCompatibility(x, y, pdf_size, grid_added);
+
+      auto iter = grid_added.begin();
+      auto iter_res = result.begin();
+      while (iter_res!=result.end()){
+          for ( std::size_t  i=0;i<pdf_size;++i){
+            (*iter_res)[i]+=(*iter)[i];
+          }
+          ++iter;
+          ++iter_res;
       }
-      ++iter_1;
-      ++iter_2;
-      ++iter_res;
+
+      ++file_iter;
     }
 
     auto out_file_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::MergeSomPdzConfig>().getOutputSOMPDZName();
     logger.info("Writing result SOM PDZ file  :" + out_file_name);
 
-    Euclid::PHZ_SOMBiasCorrection::pdfGridFitsExport(out_file_name,result);
+    Euclid::PHZ_SOMBiasCorrection::pdfGridFitsExport(out_file_name, result);
 
 
     logger.info("#");

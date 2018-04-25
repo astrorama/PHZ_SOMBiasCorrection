@@ -4,9 +4,11 @@
 #include <string>
 #include <vector>
 #include "ElementsKernel/Logging.h"
+#include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ProjectCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/PdzCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/PipelineTaskConfig.h"
 
 
 namespace po = boost::program_options;
@@ -23,8 +25,11 @@ static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
 static const std::string OUTPUT_PDFS_NAME {"output-som-pdz"};
 
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
-  declareDependency<ColorCatalogConfig>();
-  declareDependency<PdzCatalogConfig>();
+  declareDependency<PipelineTaskConfig>();
+  auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
+  manager.registerConfiguration<PdzCatalogConfig>();
+  manager.registerConfiguration<ColorCatalogConfig>();
+  manager.registerDependency<Euclid::Configuration::CatalogConfig, ProjectCatalogConfig >();
 }
 
 auto ProjectCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
@@ -39,6 +44,10 @@ auto ProjectCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDe
 }
 
 void ProjectCatalogConfig::initialize(const UserValues& args) {
+
+  logger.info("Set the work DIR to "+getDependency<PipelineTaskConfig>().getWorkDir());
+  getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(getDependency<PipelineTaskConfig>().getWorkDir());
+
   if ( args.find(INPUT_TRAINED_SOM) != args.end() ) {
     m_input_som_file = args.at(INPUT_TRAINED_SOM).as<std::string>();
   }
@@ -66,21 +75,21 @@ std::string ProjectCatalogConfig::getInputSOMFileName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getInputSOMFileName() call to uninitialized ProjectCatalogConfig";
   }
-  return m_input_som_file;
+  return  getDependency<PipelineTaskConfig>().placeInWorkDir(m_input_som_file);
 }
 
 std::string ProjectCatalogConfig::getOutputCatalogName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getOutputCatalogName() call to uninitialized ProjectCatalogConfig";
   }
-  return m_output_catalog_name;
+  return  getDependency<PipelineTaskConfig>().placeInWorkDir(m_output_catalog_name);
 }
 
 std::string ProjectCatalogConfig::getOutputCellPDZName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getOutputCellPDZName() call to uninitialized ProjectCatalogConfig";
   }
-  return m_output_cell_pdz_name;
+  return  getDependency<PipelineTaskConfig>().placeInWorkDir(m_output_cell_pdz_name);
 }
 
 } // Configuration namespace

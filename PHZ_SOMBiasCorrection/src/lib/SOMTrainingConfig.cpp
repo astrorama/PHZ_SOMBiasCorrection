@@ -4,8 +4,10 @@
 #include <string>
 #include <vector>
 #include "ElementsKernel/Logging.h"
+#include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/PipelineTaskConfig.h"
 
 
 namespace po = boost::program_options;
@@ -23,7 +25,10 @@ static const std::string SOM_GRID_SIZE_Y {"som-grid-size-y"};
 static const std::string TRAINING_ITERATION_NUMBER {"training-iteration-nb"};
 
 SOMTrainingConfig::SOMTrainingConfig(long manager_id) : Configuration(manager_id) {
-  declareDependency<ColorCatalogConfig>();
+  declareDependency<PipelineTaskConfig>();
+  auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
+  manager.registerConfiguration<ColorCatalogConfig>();
+  manager.registerDependency<Euclid::Configuration::CatalogConfig, SOMTrainingConfig >();
 }
 
 auto SOMTrainingConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
@@ -40,6 +45,11 @@ auto SOMTrainingConfig::getProgramOptions() -> std::map<std::string, OptionDescr
 }
 
 void SOMTrainingConfig::initialize(const UserValues& args) {
+
+  logger.info("Set the work DIR to "+getDependency<PipelineTaskConfig>().getWorkDir());
+  getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(getDependency<PipelineTaskConfig>().getWorkDir());
+
+
   if ( args.find(OUTPUT_TRAINED_SOM) != args.end() ) {
     m_output_som_file = args.at(OUTPUT_TRAINED_SOM).as<std::string>();
   }
@@ -92,7 +102,7 @@ std::string SOMTrainingConfig::getOutputFileName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getOutputFileName() call to uninitialized SOMTrainingConfig";
   }
-  return m_output_som_file;
+  return getDependency<PipelineTaskConfig>().placeInWorkDir(m_output_som_file);
 }
 
 

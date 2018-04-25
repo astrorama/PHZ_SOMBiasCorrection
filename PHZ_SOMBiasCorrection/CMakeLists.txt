@@ -52,6 +52,8 @@ elements_add_executable(ProjectCatalog src/program/ProjectCatalog.cpp
                      LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 elements_add_executable(MergeSomPdz src/program/MergeSomPdz.cpp
                      LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
+elements_add_executable(ComputeSomMeanSpecZ src/program/ComputeSomMeanSpecZ.cpp
+                     LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 
 #===============================================================================
 # Declare the Boost tests here
@@ -61,10 +63,10 @@ elements_add_executable(MergeSomPdz src/program/MergeSomPdz.cpp
 #                       INCLUDE_DIRS ElementsExamples
 #                       LINK_LIBRARIES ElementsExamples TYPE Boost)
 #===============================================================================
-elements_add_unit_test(SOM_SourcesCellPersistance_test tests/src/SourcesCellPersistance_test.cpp 
+elements_add_unit_test(SOM_SourcesCellPersistance_test tests/src/SourcesCellPersistance_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
-elements_add_unit_test(PHZ_SOMBiasCorrection_PdzCatalogConfig tests/src/PdzCatalogConfig_test.cpp 
+elements_add_unit_test(PHZ_SOMBiasCorrection_PdzCatalogConfig tests/src/PdzCatalogConfig_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
 
