@@ -23,6 +23,7 @@ static const std::string OUTPUT_TRAINED_SOM {"output-trained-SOM"};
 static const std::string SOM_GRID_SIZE_X {"som-grid-size-x"};
 static const std::string SOM_GRID_SIZE_Y {"som-grid-size-y"};
 static const std::string TRAINING_ITERATION_NUMBER {"training-iteration-nb"};
+static const std::string WORK_DIR {"workdir"};
 
 SOMTrainingConfig::SOMTrainingConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<PipelineTaskConfig>();
@@ -44,11 +45,14 @@ auto SOMTrainingConfig::getProgramOptions() -> std::map<std::string, OptionDescr
     }}};
 }
 
+void SOMTrainingConfig::preInitialize(const UserValues& args) {
+  if (args.find(WORK_DIR) != args.end()) {
+     getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(args.at(WORK_DIR).as<std::string>());
+   }
+}
+
+
 void SOMTrainingConfig::initialize(const UserValues& args) {
-
-  logger.info("Set the work DIR to "+getDependency<PipelineTaskConfig>().getWorkDir());
-  getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(getDependency<PipelineTaskConfig>().getWorkDir());
-
 
   if ( args.find(OUTPUT_TRAINED_SOM) != args.end() ) {
     m_output_som_file = args.at(OUTPUT_TRAINED_SOM).as<std::string>();

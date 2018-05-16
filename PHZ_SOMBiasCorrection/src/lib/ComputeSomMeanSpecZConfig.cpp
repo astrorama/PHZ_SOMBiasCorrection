@@ -22,6 +22,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSp
 
 static const std::string INPUT_TRAINED_SOM {"input-trained-SOM"};
 static const std::string OUTPUT_SPEC_Z_NAME {"output-som-spec-z"};
+static const std::string WORK_DIR {"workdir"};
 
 ComputeSomMeanSpecZConfig::ComputeSomMeanSpecZConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<PipelineTaskConfig>();
@@ -40,10 +41,13 @@ auto ComputeSomMeanSpecZConfig::getProgramOptions() -> std::map<std::string, Opt
     }}};
 }
 
-void ComputeSomMeanSpecZConfig::initialize(const UserValues& args) {
+void ComputeSomMeanSpecZConfig::preInitialize(const UserValues& args) {
+  if (args.find(WORK_DIR) != args.end()) {
+     getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(args.at(WORK_DIR).as<std::string>());
+   }
+}
 
-  logger.info("Set the work DIR to "+getDependency<PipelineTaskConfig>().getWorkDir());
-  getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(getDependency<PipelineTaskConfig>().getWorkDir());
+void ComputeSomMeanSpecZConfig::initialize(const UserValues& args) {
 
   if ( args.find(INPUT_TRAINED_SOM) != args.end() ) {
     m_input_som_file = args.at(INPUT_TRAINED_SOM).as<std::string>();

@@ -23,6 +23,7 @@
  */
 
 #include <boost/test/unit_test.hpp>
+#include <string>
 
 #include "PHZ_SOMBiasCorrection/SourcesCellPersistance.h"
 #include "ElementsKernel/Temporary.h"
@@ -74,8 +75,11 @@ BOOST_AUTO_TEST_CASE( nominal_test ) {
   BOOST_CHECK_EQUAL(table.getColumnInfo()->size(),2);
   int i=0;
   for (auto& row : table){
-      BOOST_CHECK_EQUAL( sources_id[i], boost::apply_visitor(Table::CastVisitor<int>{},row["OBJECT_ID"]));
-      BOOST_CHECK_EQUAL( sources_cell[i].first*10000 + sources_cell[i].second, boost::apply_visitor(Table::CastVisitor<long>{},row["BIAS_MAP_ID"]));
+      BOOST_CHECK_EQUAL( sources_id[i], boost::apply_visitor(Table::CastVisitor<long>{},row["OBJECT_ID"]));
+      long left=sources_cell[i].first*10000 + sources_cell[i].second;
+      long right=boost::apply_visitor(Table::CastVisitor<long>{},row["BIAS_MAP_ID"]);
+      BOOST_CHECK_MESSAGE(left== right, "expected:"+std::to_string(left)+" actual:"+std::to_string(right) );
+      BOOST_CHECK_EQUAL( left, right);
       ++i;
   }
 }

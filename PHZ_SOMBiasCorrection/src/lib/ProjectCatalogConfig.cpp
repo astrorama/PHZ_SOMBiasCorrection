@@ -23,6 +23,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ProjectCatalogCo
 static const std::string INPUT_TRAINED_SOM {"input-trained-SOM"};
 static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
 static const std::string OUTPUT_PDFS_NAME {"output-som-pdz"};
+static const std::string WORK_DIR {"workdir"};
 
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<PipelineTaskConfig>();
@@ -43,10 +44,15 @@ auto ProjectCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDe
     }}};
 }
 
+void ProjectCatalogConfig::preInitialize(const UserValues& args) {
+  if (args.find(WORK_DIR) != args.end()) {
+     getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(args.at(WORK_DIR).as<std::string>());
+   }
+}
+
 void ProjectCatalogConfig::initialize(const UserValues& args) {
 
-  logger.info("Set the work DIR to "+getDependency<PipelineTaskConfig>().getWorkDir());
-  getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(getDependency<PipelineTaskConfig>().getWorkDir());
+
 
   if ( args.find(INPUT_TRAINED_SOM) != args.end() ) {
     m_input_som_file = args.at(INPUT_TRAINED_SOM).as<std::string>();
