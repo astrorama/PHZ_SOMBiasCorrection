@@ -16,10 +16,12 @@
 #include "Table/FitsReader.h"
 #include "Table/Table.h"
 #include "Table/Row.h"
+#include "ElementsKernel/Logging.h"
 
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
+static Elements::Logging logger_ser = Elements::Logging::getLogger("serializeSOMPdf");
 
 void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::ProjectGrid<std::vector<double>>& grid) {
 
@@ -27,7 +29,10 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
   // get the writer based on the extention
      std::unique_ptr<Table::TableWriter> writer {};
      if (filename.find(".fits") != std::string::npos || filename.find(".FITS") != std::string::npos){
-         writer = make_unique<Table::FitsWriter>(filename, true);
+         writer = make_unique<Table::FitsWriter>(filename);
+         static_cast<Table::FitsWriter *>(writer.get())->setFormat(Table::FitsWriter::Format::BINARY);
+         static_cast<Table::FitsWriter *>(writer.get())->setHduName("BinaryTable");
+		 logger_ser.info("FITS file selected");
      } else {
          writer = make_unique<Table::AsciiWriter>(filename);
      }
@@ -62,6 +67,11 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
     writer->addComment("X_AXIS_SIZE : " + std::to_string(x));
     writer->addComment("Y_AXIS_SIZE : " + std::to_string(y));
     writer->addComment("PDF_SIZE : " + std::to_string(pdf_size));
+
+	logger_ser.info("X_AXIS_SIZE : " + std::to_string(x));
+	logger_ser.info("Y_AXIS_SIZE : " + std::to_string(y));
+	logger_ser.info("PDF_SIZE : " + std::to_string(pdf_size));
+	logger_ser.info("Row number : " + std::to_string(row_list.size()));
 
     // write the data
     Table::Table out_table {row_list};

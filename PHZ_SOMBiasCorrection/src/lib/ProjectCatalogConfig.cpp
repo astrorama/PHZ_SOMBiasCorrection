@@ -110,7 +110,7 @@ std::string ProjectCatalogConfig::getFlagColumnName() const{
   if (getCurrentState() < State::INITIALIZED) {
         throw Elements::Exception() << "getFlagColumnName() call to uninitialized ProjectCatalogConfig";
     }
-    return  getDependency<PipelineTaskConfig>().placeInWorkDir(m_flag_column_name);
+    return  m_flag_column_name;
 }
 
 } // Configuration namespace

@@ -103,6 +103,7 @@ public:
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getInputSOMFileName();
     logger.info("Reading the SOM from :" + input_som);
     std::ifstream bin_file_stream( input_som, std::ios::binary );
+    logger.info("Opening the file");
     auto som = Euclid::SOM::somBinaryImport<7>(bin_file_stream);
 
     logger.info("Computing to which cell the sources belong to:");
