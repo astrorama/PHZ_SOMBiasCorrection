@@ -27,7 +27,7 @@ ColorCatalogConfig::ColorCatalogConfig(long manager_id) : Configuration(manager_
 auto ColorCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
   return {{"Input catalog options", {
       {COLOR_DEFINITION.c_str(), po::value<std::vector<std::string>>()->default_value(std::vector<std::string>{}, ""),
-          "A list of color to be computed from the flux. each color must follow <colorName>,<flux_1>,<error_1>,<flux_2>,<error_2>"}
+          "A list of color to be computed from the flux. each color must follow <colorName>,<flux_1>,<error_1>,<flux_2>,<error_2> or <colorName>,<flux_1>,<flux_2>"}
     }}};
 }
 
@@ -41,19 +41,29 @@ void ColorCatalogConfig::initialize(const UserValues& args) {
   if (color_definition.size()==0){
     throw Elements::Exception() << "At least one color must be defined";
   }
-  
+
   for (auto color :  color_definition){
     std::vector<std::string> chunks;
     boost::algorithm::split(chunks, color, boost::is_any_of(","));
-    if (chunks.size()!=5){
+    if (chunks.size()==5){
+         // Format <color name>,<flux1>,<error1>,<flux2>,<error2>
+         auto name = chunks[0];
+         auto pair_1 = std::make_pair(chunks[1],chunks[2]);
+         auto pair_2 = std::make_pair(chunks[3],chunks[4]);
+         auto columns = std::make_pair(pair_1,pair_2);
+         color_mapping.push_back(std::make_pair(name,columns));
+    } else if (chunks.size()==3){
+         // Format <color name>,<flux1>,<flux2>
+         auto name = chunks[0];
+         auto pair_1 = std::make_pair(chunks[1],chunks[1]); // TODO REFACTOR This is a hack
+         auto pair_2 = std::make_pair(chunks[2],chunks[2]); // TODO REFACTOR This is a hack
+         auto columns = std::make_pair(pair_1,pair_2);
+         color_mapping.push_back(std::make_pair(name,columns));
+    } else {
       throw Elements::Exception() << "Miss-formed color definition :"<<color;
     }
 
-    auto name = chunks[0];
-    auto pair_1 = std::make_pair(chunks[1],chunks[2]);
-    auto pair_2 = std::make_pair(chunks[3],chunks[4]);
-    auto columns = std::make_pair(pair_1,pair_2);
-    color_mapping.push_back(std::make_pair(name,columns));
+
   }
 
   // Add the row handler to parse the colors
