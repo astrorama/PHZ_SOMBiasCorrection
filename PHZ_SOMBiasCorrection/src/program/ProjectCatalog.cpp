@@ -50,7 +50,10 @@
 
 
 #include "SourceCatalog/AttributeFromRow.h"
+
+#include "SourceCatalog/SourceAttributes/TableRowAttribute.h"
 #include "SourceCatalog/Attribute.h"
+#include "SourceCatalog/Catalog.h"
 #include "SourceCatalog/CatalogFromTable.h"
 #include "SourceCatalog/SourceAttributes/Pdf.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
@@ -121,6 +124,21 @@ public:
 
 
     logger.info("Stack the PDF into the cells:");
+    auto flag_col_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getFlagColumnName();
+    if(flag_col_name.size()!=0){
+
+      std::vector<Euclid::SourceCatalog::Source> source_vector;
+
+      for (auto& source : catalog){
+        auto flag_cell = source.getAttribute<Euclid::SourceCatalog::TableRowAttribute>()->getRow()[flag_col_name];
+        int flag_value=  boost::apply_visitor(Euclid::Table::CastVisitor<int>{}, flag_cell);
+        if (flag_value!=0){
+          source_vector.push_back(source);
+        }
+      }
+
+      catalog= Euclid::SourceCatalog::Catalog{source_vector};
+    }
 
     auto pdf_size = catalog.begin()->getAttribute<Euclid::SourceCatalog::Pdf<double>>()->getPdf("PDZ").size();
     auto projected_grid = Euclid::SOM::SOMProjector::project<std::vector<double>>(som,
@@ -133,7 +151,7 @@ public:
 
 
     auto output_pdf_cell =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getOutputCellPDZName();
-    logger.info("Save the stacked pdfto :" + output_pdf_cell);
+    logger.info("Save the stacked pdf to :" + output_pdf_cell);
     Euclid::PHZ_SOMBiasCorrection::pdfGridFitsExport(output_pdf_cell,projected_grid);
 
 
