@@ -69,25 +69,32 @@ void PdzCatalogConfig::initialize(const UserValues& args) {
   if (getDependency<CatalogConfig>().getColumnInfo()->find(pdz_col) == nullptr) {
     throw Elements::Exception() << "Input catalog does not contain the column " << pdz_col;
   }
-  
+ /*
   // Get the FITS header comments
   auto fits_filename = getDependency<CatalogConfig>().getFilename();
   CCfits::FITS fits {fits_filename.string()};
   auto comment = fits.extension(1).getComments();
-  
+
   // Keep only the part of the Z knot values
   boost::replace_all(comment, "\n", "");
   comment = comment.substr(comment.find("Z-BINS : {") + 10, comment.size());
   comment = comment.substr(0, comment.find("}"));
-  
+
   // Split the string
   std::vector<std::string> zs_str;
   boost::split(zs_str, comment, boost::is_any_of(","));
-  
+
   // Convert the string values to doubles
   std::vector<double> zs;
   for (auto& s : zs_str) {
     zs.push_back(std::stod(s));
+  }
+
+  */
+
+  std::vector<double> zs;
+  for (int id=0; id<601; ++id) {
+      zs.push_back(0.01*id);
   }
 
   getDependency<PdfCatalogConfig<double>>().addPdfColumn("PDZ", pdz_col, std::move(zs));
