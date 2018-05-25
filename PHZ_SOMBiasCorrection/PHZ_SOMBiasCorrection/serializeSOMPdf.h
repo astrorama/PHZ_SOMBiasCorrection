@@ -32,7 +32,7 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
          writer = make_unique<Table::FitsWriter>(filename);
          static_cast<Table::FitsWriter *>(writer.get())->setFormat(Table::FitsWriter::Format::BINARY);
          static_cast<Table::FitsWriter *>(writer.get())->setHduName("BinaryTable");
-		 logger_ser.info("FITS file selected");
+         logger_ser.info("FITS file selected");
      } else {
          writer = make_unique<Table::AsciiWriter>(filename);
      }
@@ -40,7 +40,7 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
   // build the columns list
     std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
              Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(int)),
-             Euclid::Table::ColumnInfo::info_type("CO_ADDED_PDZ", typeid(std::vector<double>))
+             Euclid::Table::ColumnInfo::info_type("CO_ADDED_PDZ", typeid(std::vector<float>))
     };
 
     std::shared_ptr<Euclid::Table::ColumnInfo> column_info {new Euclid::Table::ColumnInfo {info_list}};
