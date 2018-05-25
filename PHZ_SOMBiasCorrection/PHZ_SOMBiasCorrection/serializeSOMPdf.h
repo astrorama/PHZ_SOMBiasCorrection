@@ -52,9 +52,10 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
     std::vector<Table::Row> row_list {};
     for(auto iter=grid.begin(); iter!=grid.end(); ++iter) {
         int id = iter.axisValue<0>()*10000+iter.axisValue<1>();
+        // Copy the PDZ in a float vector, because we want to store float results
         std::vector<Euclid::Table::Row::cell_type>  values {
           int(id),
-          std::vector<double>(*iter)
+          std::vector<float>{iter->begin(), iter->end()}
         };
         Euclid::Table::Row row {values, column_info};
         row_list.push_back(row);
