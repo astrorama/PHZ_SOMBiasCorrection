@@ -29,7 +29,10 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
   // get the writer based on the extention
      std::unique_ptr<Table::TableWriter> writer {};
      if (filename.find(".fits") != std::string::npos || filename.find(".FITS") != std::string::npos){
-         writer = make_unique<Table::FitsWriter>(filename, true);
+         writer = make_unique<Table::FitsWriter>(filename);
+         static_cast<Table::FitsWriter *>(writer.get())->setFormat(Table::FitsWriter::Format::BINARY);
+         static_cast<Table::FitsWriter *>(writer.get())->setHduName("BinaryTable");
+         logger_ser.info("FITS file selected");
      } else {
          writer = make_unique<Table::AsciiWriter>(filename);
      }
