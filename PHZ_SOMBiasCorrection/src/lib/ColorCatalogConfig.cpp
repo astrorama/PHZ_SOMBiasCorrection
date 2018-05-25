@@ -7,6 +7,7 @@
 #include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "SourceCatalog/SourceAttributes/TableRowAttributeFromRow.h"
 
 
 namespace po = boost::program_options;
@@ -72,6 +73,12 @@ void ColorCatalogConfig::initialize(const UserValues& args) {
                                                    std::move(color_mapping)}
   };
   getDependency<Euclid::Configuration::CatalogConfig>().addAttributeHandler(std::move(handler_ptr));
+
+
+  std::shared_ptr<SourceCatalog::AttributeFromRow> handler_ptr_2 {
+    new SourceCatalog::TableRowAttributeFromRow {}
+  };
+  getDependency<Euclid::Configuration::CatalogConfig>().addAttributeHandler(std::move(handler_ptr_2));
 }
 
 
