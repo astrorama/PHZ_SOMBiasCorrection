@@ -70,6 +70,14 @@ elements_add_unit_test(PHZ_SOMBiasCorrection_PdzCatalogConfig tests/src/PdzCatal
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
 
+elements_add_unit_test(PHZ_SOMBiasCorrection_SerializeSOMPdf tests/src/serializeSOMPdf_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)
+
+elements_add_unit_test(PHZ_SOMBiasCorrection_Color tests/src/Color_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)
+
 
 #===============================================================================
 # Use the following macro for python modules, scripts and aux files:
