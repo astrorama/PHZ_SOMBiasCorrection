@@ -32,7 +32,7 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
          writer = make_unique<Table::FitsWriter>(filename);
          static_cast<Table::FitsWriter *>(writer.get())->setFormat(Table::FitsWriter::Format::BINARY);
          static_cast<Table::FitsWriter *>(writer.get())->setHduName("BinaryTable");
-		 logger_ser.info("FITS file selected");
+         logger_ser.info("FITS file selected");
      } else {
          writer = make_unique<Table::AsciiWriter>(filename);
      }
@@ -40,7 +40,7 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
   // build the columns list
     std::vector<Euclid::Table::ColumnInfo::info_type> info_list {
              Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(int)),
-             Euclid::Table::ColumnInfo::info_type("CO_ADDED_PDZ", typeid(std::vector<double>))
+             Euclid::Table::ColumnInfo::info_type("CO_ADDED_PDZ", typeid(std::vector<float>))
     };
 
     std::shared_ptr<Euclid::Table::ColumnInfo> column_info {new Euclid::Table::ColumnInfo {info_list}};
@@ -52,9 +52,10 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
     std::vector<Table::Row> row_list {};
     for(auto iter=grid.begin(); iter!=grid.end(); ++iter) {
         int id = iter.axisValue<0>()*10000+iter.axisValue<1>();
+        // Copy the PDZ in a float vector, because we want to store float results
         std::vector<Euclid::Table::Row::cell_type>  values {
           int(id),
-          std::vector<double>(*iter)
+          std::vector<float>{iter->begin(), iter->end()}
         };
         Euclid::Table::Row row {values, column_info};
         row_list.push_back(row);
