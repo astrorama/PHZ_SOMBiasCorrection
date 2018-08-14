@@ -12,4 +12,6 @@ find_package(ElementsProject)
 #                         elements_project(MyProject 1.0 USE Element 3.9)
 #===============================================================================
 
-elements_project(PHZ_SOMBiasCorrection 0.1 USE Elements 5.3 Alexandria 2.9)
+elements_project(PHZ_SOMBiasCorrection 0.1
+                 USE Alexandria 2.9
+                     Elements 5.2.2)
