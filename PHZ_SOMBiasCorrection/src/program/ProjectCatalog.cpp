@@ -123,7 +123,7 @@ public:
     logger.info("Writing cell attribution to :" + output_cell_som);
     Euclid::PHZ_SOMBiasCorrection::SourcesCellPersistance::WriteToFile(source_ids, cell_atribution, output_cell_som);
 
-
+/*
     logger.info("Stack the PDF into the cells:");
     auto flag_col_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getFlagColumnName();
     if(flag_col_name.size()!=0){
@@ -154,7 +154,7 @@ public:
     auto output_pdf_cell =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getOutputCellPDZName();
     logger.info("Save the stacked pdf to :" + output_pdf_cell);
     Euclid::PHZ_SOMBiasCorrection::pdfGridFitsExport(output_pdf_cell,projected_grid);
-
+*/
 
     logger.info("#");
     logger.info("# Exiting mainMethod()");
