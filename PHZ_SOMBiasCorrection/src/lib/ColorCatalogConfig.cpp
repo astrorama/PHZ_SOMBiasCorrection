@@ -42,6 +42,8 @@ void ColorCatalogConfig::initialize(const UserValues& args) {
   if (color_definition.size()==0){
     throw Elements::Exception() << "At least one color must be defined";
   }
+  
+  m_color_number = color_definition.size(); 
 
   for (auto color :  color_definition){
     std::vector<std::string> chunks;
@@ -80,6 +82,14 @@ void ColorCatalogConfig::initialize(const UserValues& args) {
   };
   getDependency<Euclid::Configuration::CatalogConfig>().addAttributeHandler(std::move(handler_ptr_2));
 }
+
+  size_t ColorCatalogConfig::getColorNumber(){
+      if (getCurrentState() < State::INITIALIZED) {
+          throw Elements::Exception() << "getColorNumber() call to uninitialized ColorCatalogConfig";
+      }
+      return m_color_number;
+  }
+
 
 
 } // Configuration namespace

@@ -29,11 +29,13 @@
 
 #include <boost/program_options.hpp>
 #include "ElementsKernel/ProgramHeaders.h"
+#include "ElementsKernel/Exception.h"
 
 #include "Configuration/Utils.h"
 #include "Configuration/ConfigManager.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
+#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
 
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "SOM/SOM.h"
@@ -55,13 +57,10 @@ using boost::program_options::value;
 
 
 static Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
-
-
-
 static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
 
 
-
+template <std::size_t ND>
 class TrainSOM : public Elements::Program {
 
 public:
@@ -75,9 +74,16 @@ public:
   Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
 
     Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
+    
+    logger.info()<<"TrainSOM has been compiled for " << ND << " colors.";
 
     auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
+    
+    size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+    if (color_number != ND){
+       throw Elements::Exception() << "The number of colors (" << color_number << ") is not compatible with the expected number (" << ND <<")";
+    }
 
     auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
 
@@ -85,21 +91,28 @@ public:
     auto x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
     auto y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
 
-    Euclid::SOM::SOM<7> som {x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
+    
+
+    Euclid::SOM::SOM<ND> som {x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
+    
 
     logger.info("Training the map");
     Euclid::SOM::SOMTrainer trainer { Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3), Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
 
     auto nb_iteration = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getIterationNumber();
+    
+    auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
+    
     trainer.train(som,
                   nb_iteration,
                   catalog.begin(),
                   catalog.end(),
-                  Euclid::PHZ_SOMBiasCorrection::source_weight_func,
+                  source_weight_functor,
                   Euclid::SOM::SamplingPolicy::bootstrapFactory(catalog.begin()));
 
 
     auto output_som_file = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getOutputFileName();
+
     logger.info("Save the SOM to :" + output_som_file);
 
     {
@@ -112,7 +125,7 @@ public:
 
 };
 
-MAIN_FOR(TrainSOM)
+MAIN_FOR(TrainSOM<6>)
 
 
 

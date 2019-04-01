@@ -29,7 +29,7 @@ static const std::string WORK_DIR {"workdir"};
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<PipelineTaskConfig>();
   auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
-//  manager.registerConfiguration<PdzCatalogConfig>();
+  manager.registerConfiguration<PdzCatalogConfig>();
   manager.registerConfiguration<ColorCatalogConfig>();
   manager.registerDependency<Euclid::Configuration::CatalogConfig, ProjectCatalogConfig >();
 }

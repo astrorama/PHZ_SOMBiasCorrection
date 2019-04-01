@@ -55,6 +55,7 @@
 #include "SourceCatalog/SourceAttributes/Pdf.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
+#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
 
 #include "Table/TableReader.h"
@@ -77,6 +78,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSp
 
 static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
 
+template <std::size_t ND>
 class ComputeSomMeanSpecZ : public Elements::Program {
 
 public:
@@ -90,9 +92,15 @@ public:
   Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
 
     Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSpecZ");
+    logger.info()<<"ComputeSomMeanSpecZ has been compiled for " << ND << " colors.";
 
     auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
+    
+    size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+    if (color_number != ND){
+       throw Elements::Exception() << "The number of colors (" << color_number << ") is not compatible with the expected number (" << ND <<")";
+    }
 
     auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
 
@@ -100,17 +108,20 @@ public:
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
     logger.info("Reading the SOM from :" + input_som);
     std::ifstream bin_file_stream( input_som, std::ios::binary );
-    auto som = Euclid::SOM::somBinaryImport<7>(bin_file_stream);
+    auto som = Euclid::SOM::somBinaryImport<ND>(bin_file_stream);
 
     logger.info("Computing to which cell the sources belong to:");
 
 
     std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
+    
+    auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
+    auto source_error_functor = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor<std::array<double, ND>>();
     std::vector<long> source_ids;
     for (auto& source : catalog){
       auto bmu_result = som.findBMU(source,
-                                    Euclid::PHZ_SOMBiasCorrection::source_weight_func,
-                                    Euclid::PHZ_SOMBiasCorrection::source_error_func);
+                                    source_weight_functor,
+                                    source_error_functor);
       cell_atribution.push_back(std::make_pair(std::get<0>(bmu_result),std::get<1>(bmu_result)));
       source_ids.push_back(source.getId());
     }
@@ -121,8 +132,8 @@ public:
     auto projected_grid = Euclid::SOM::SOMProjector::project<std::pair<double,double>>(som,
                                                              catalog.begin(),
                                                              catalog.end(),
-                                                             Euclid::PHZ_SOMBiasCorrection::source_weight_func,
-                                                             Euclid::PHZ_SOMBiasCorrection::source_error_func,
+                                                             source_weight_functor,
+                                                             source_error_functor,
                                                              Euclid::PHZ_SOMBiasCorrection::specZAdder,
                                                              std::make_pair(0.,0.));
 
@@ -141,7 +152,7 @@ public:
 
 };
 
-MAIN_FOR(ComputeSomMeanSpecZ)
+MAIN_FOR(ComputeSomMeanSpecZ<6>)
 
 
 

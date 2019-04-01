@@ -39,9 +39,13 @@ public:
    *    The user parameters
    */
   void initialize(const UserValues& args) override;
+  
+  size_t getColorNumber();
 
 
 private:
+    
+    size_t m_color_number;
 
 }; /* End of ColorCatalogConfig class */
 
