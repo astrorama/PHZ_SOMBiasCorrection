@@ -64,9 +64,6 @@
 #include "Table/CastVisitor.h"
 #include <utility>
 
-
-
-
 namespace po = boost::program_options;
 
 using boost::program_options::options_description;
@@ -78,43 +75,24 @@ static Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSp
 
 static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
 
-template <std::size_t ND>
-class ComputeSomMeanSpecZ : public Elements::Program {
-
-public:
-
-  options_description defineSpecificProgramOptions() override {
-    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
-    config_manager.registerConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>();
-    return config_manager.closeRegistration();
-  }
-
-  Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
-
-    Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSpecZ");
-    logger.info()<<"ComputeSomMeanSpecZ has been compiled for " << ND << " colors.";
-
-    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
-    config_manager.initialize(args);
-    
-    size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
-    if (color_number != ND){
-       throw Elements::Exception() << "The number of colors (" << color_number << ") is not compatible with the expected number (" << ND <<")";
-    }
-
-    auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
 
 
+
+static constexpr int min_size = 3;
+static constexpr int max_size = 30;
+
+template <int ND>
+void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>& args) {
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
     logger.info("Reading the SOM from :" + input_som);
     std::ifstream bin_file_stream( input_som, std::ios::binary );
     auto som = Euclid::SOM::somBinaryImport<ND>(bin_file_stream);
 
+    logger.info("Reading the input catalog");
+    auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
+
     logger.info("Computing to which cell the sources belong to:");
-
-
     std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
-    
     auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
     auto source_error_functor = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor<std::array<double, ND>>();
     std::vector<long> source_ids;
@@ -127,21 +105,55 @@ public:
     }
 
     logger.info("Compute the mean spec Z into the cells:");
-
-
     auto projected_grid = Euclid::SOM::SOMProjector::project<std::pair<double,double>>(som,
                                                              catalog.begin(),
                                                              catalog.end(),
                                                              source_weight_functor,
                                                              source_error_functor,
                                                              Euclid::PHZ_SOMBiasCorrection::specZAdder,
-                                                             std::make_pair(0.,0.));
+                                                             std::make_pair(0., 0.));
 
-
-    auto output_name =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getOutputSpecZCatalogName();
+    auto output_name = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getOutputSpecZCatalogName();
     logger.info("Save the  mean spec Z to :" + output_name);
-    Euclid::PHZ_SOMBiasCorrection::specZGridFitsExport(output_name,projected_grid);
+    Euclid::PHZ_SOMBiasCorrection::specZGridFitsExport(output_name, projected_grid);
 
+
+}
+
+template <int N>
+void populateMap(std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>>& map) {
+  map[N] = compute<N>;
+  populateMap<N-1>(map);
+}
+
+template<>
+void populateMap<min_size>(std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>>&) {}
+
+
+class ComputeSomMeanSpecZ : public Elements::Program {
+
+public:
+
+  options_description defineSpecificProgramOptions() override {
+    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
+    config_manager.registerConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>();
+    return config_manager.closeRegistration();
+  }
+
+  Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
+    auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
+    config_manager.initialize(args);
+
+    size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+    if (color_number < min_size || color_number > max_size) {
+      throw Elements::Exception() << "The number of colors (" << color_number
+                                  << ") is not compatible with the expected number (["
+                                  << min_size <<";"<< max_size << ")";
+    }
+
+    std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>> func_map {};
+    populateMap<max_size>(func_map);
+    func_map.at(color_number)(config_manager, args);
 
     logger.info("#");
     logger.info("# Exiting mainMethod()");
@@ -152,7 +164,7 @@ public:
 
 };
 
-MAIN_FOR(ComputeSomMeanSpecZ<6>)
+MAIN_FOR(ComputeSomMeanSpecZ)
 
 
 
