@@ -88,7 +88,7 @@ static constexpr int max_size = 30;
 
 template <int ND>
 void project(Euclid::Configuration::ConfigManager& config_manager,
-             std::map<std::string, variable_value>& args) {
+             std::map<std::string, variable_value>& /*args*/) {
 
   logger.info("Reading the input catalog");
   auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
@@ -101,7 +101,7 @@ void project(Euclid::Configuration::ConfigManager& config_manager,
 
   logger.info("Computing to which cell the sources belong to:");
   std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
-  std::vector<long> source_ids;
+  std::vector<Euclid::SourceCatalog::Source::id_type> source_ids;
   auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
   auto source_error_functor = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor<std::array<double, ND>>();
 

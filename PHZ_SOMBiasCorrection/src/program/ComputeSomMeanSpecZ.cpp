@@ -95,7 +95,7 @@ void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std:
     std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
     auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
     auto source_error_functor = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor<std::array<double, ND>>();
-    std::vector<long> source_ids;
+    std::vector<Euclid::SourceCatalog::Source::id_type> source_ids;
     for (auto& source : catalog){
       auto bmu_result = som.findBMU(source,
                                     source_weight_functor,
