@@ -20,6 +20,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ColorCatalogConf
 
 
 static const std::string COLOR_DEFINITION {"color-definition"};
+static const std::string DEFAULT_ERROR {"default-error"};
 
 ColorCatalogConfig::ColorCatalogConfig(long manager_id) : Configuration(manager_id) {
   declareDependency<Euclid::Configuration::CatalogConfig>();
@@ -28,12 +29,16 @@ ColorCatalogConfig::ColorCatalogConfig(long manager_id) : Configuration(manager_
 auto ColorCatalogConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
   return {{"Input catalog options", {
       {COLOR_DEFINITION.c_str(), po::value<std::vector<std::string>>()->default_value(std::vector<std::string>{}, ""),
-          "A list of color to be computed from the flux. each color must follow <colorName>,<flux_1>,<error_1>,<flux_2>,<error_2> or <colorName>,<flux_1>,<flux_2>"}
+          "A list of color to be computed from the flux. each color must follow <colorName>,<flux_1>,<error_1>,<flux_2>,<error_2> or <colorName>,<flux_1>,<flux_2>"},
+      {DEFAULT_ERROR.c_str(), po::value<double>()->default_value(1E-7),
+          "A default value for the error when flux are provided without error (by default 1E-7)"}
     }}};
 }
 
 void ColorCatalogConfig::initialize(const UserValues& args) {
   auto color_definition = args.at(COLOR_DEFINITION).as<std::vector<std::string>>();
+
+  double default_error = args.at(DEFAULT_ERROR).as<double>();
 
   auto column_info = getDependency<Euclid::Configuration::CatalogConfig>().getColumnInfo();
 
@@ -58,10 +63,11 @@ void ColorCatalogConfig::initialize(const UserValues& args) {
     } else if (chunks.size()==3){
          // Format <color name>,<flux1>,<flux2>
          auto name = chunks[0];
-         auto pair_1 = std::make_pair(chunks[1],chunks[1]); // TODO REFACTOR This is a hack
-         auto pair_2 = std::make_pair(chunks[2],chunks[2]); // TODO REFACTOR This is a hack
+         auto pair_1 = std::make_pair(chunks[1],"MISSING");
+         auto pair_2 = std::make_pair(chunks[2],"MISSING");
          auto columns = std::make_pair(pair_1,pair_2);
          color_mapping.push_back(std::make_pair(name,columns));
+
     } else {
       throw Elements::Exception() << "Miss-formed color definition :"<<color;
     }
@@ -72,7 +78,7 @@ void ColorCatalogConfig::initialize(const UserValues& args) {
   // Add the row handler to parse the colors
   std::shared_ptr<SourceCatalog::AttributeFromRow> handler_ptr {
     new PHZ_SOMBiasCorrection::ColorAttributeFromRow {column_info,
-                                                   std::move(color_mapping)}
+                                                   std::move(color_mapping),"MISSING",default_error}
   };
   getDependency<Euclid::Configuration::CatalogConfig>().addAttributeHandler(std::move(handler_ptr));
 

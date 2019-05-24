@@ -11,6 +11,7 @@
 #include "ElementsKernel/Exception.h"
 #include "ElementsKernel/Real.h"
 #include "Table/CastVisitor.h"
+#include "ElementsKernel/Logging.h"
 
 
 using namespace std;
@@ -18,38 +19,62 @@ using namespace std;
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
+
+static Elements::Logging logger = Elements::Logging::getLogger("ColorAttributeFromRow");
+
 ColorAttributeFromRow::ColorAttributeFromRow(
     std::shared_ptr<Euclid::Table::ColumnInfo> column_info_ptr,
-    const std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>>& filter_name_mapping){
+    const std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>>& filter_name_mapping,
+    std::string missing_error_key, double default_error_value){
 
   unique_ptr<size_t> flux_column_index_ptr;
   unique_ptr<size_t> error_column_index_ptr;
   m_color_name_vector_ptr = shared_ptr<vector<string>>{new vector<string>{} };
+  m_missing_error_key = missing_error_key;
+  m_default_error_value = default_error_value;
 
   for (auto color_map : filter_name_mapping){
     flux_column_index_ptr = column_info_ptr->find(color_map.second.first.first);
-    error_column_index_ptr = column_info_ptr->find(color_map.second.first.second);
     if (flux_column_index_ptr == nullptr) {
-        throw Elements::Exception() << "Column info does not have the flux column "
-                                    << color_map.second.first.first;
+           throw Elements::Exception() << "Column info does not have the flux column "
+                                       << color_map.second.first.first;
     }
-    if (error_column_index_ptr == nullptr) {
-        throw Elements::Exception() << "Column info does not have the flux error column "
-                                    << color_map.second.first.second;
+
+    int error_1_index = -1;
+    if (color_map.second.first.second != missing_error_key) {
+        error_column_index_ptr = column_info_ptr->find(color_map.second.first.second);
+        if (flux_column_index_ptr == nullptr) {
+                throw Elements::Exception() << "Column info does not have the error column "
+                                            << color_map.second.first.second;
+        }
+        error_1_index = *(error_column_index_ptr);
+    } else {
+      logger.info()<<"Using default error ("<<default_error_value<<") for flux "<<color_map.second.first.first;
     }
-    auto first_index_set = make_pair(*(flux_column_index_ptr), *(error_column_index_ptr));
+
+    auto first_index_set = make_pair(*(flux_column_index_ptr), error_1_index);
+
 
     flux_column_index_ptr = column_info_ptr->find(color_map.second.second.first);
-    error_column_index_ptr = column_info_ptr->find(color_map.second.second.second);
     if (flux_column_index_ptr == nullptr) {
-        throw Elements::Exception() << "Column info does not have the flux column "
-                                    << color_map.second.second.first;
+            throw Elements::Exception() << "Column info does not have the flux column "
+                                        << color_map.second.second.first;
     }
-    if (error_column_index_ptr == nullptr) {
-        throw Elements::Exception() << "Column info does not have the flux error column "
-                                    << color_map.second.second.second;
+
+    int error_2_index = -1;
+    if (color_map.second.second.second != missing_error_key) {
+      error_column_index_ptr = column_info_ptr->find(color_map.second.second.second);
+      if (error_column_index_ptr == nullptr) {
+           throw Elements::Exception() << "Column info does not have the flux error column "
+                                       << color_map.second.second.second;
+       }
+        error_2_index = *(error_column_index_ptr);
+    } else {
+      logger.info()<<"Using default error ("<<default_error_value<<") for flux "<<color_map.second.second.first;
     }
-    auto secon_index_set = make_pair(*(flux_column_index_ptr), *(error_column_index_ptr));
+
+    auto secon_index_set = make_pair(*(flux_column_index_ptr), error_2_index);
+
     m_table_index_map[color_map.first]= make_pair(first_index_set, secon_index_set);
     // fill the shared pointer to the filter name vector
     m_color_name_vector_ptr->push_back(color_map.first);
@@ -63,6 +88,8 @@ double ColorAttributeFromRow::combineError(double err_1, double err_2){
   }
 
 std::pair<double, double> ColorAttributeFromRow::getColorAndError(double flux_1, double err_1, double flux_2, double err_2){
+
+
   if (flux_1<=0){
     flux_1=err_1;
   }
@@ -85,14 +112,22 @@ unique_ptr<SourceCatalog::Attribute> ColorAttributeFromRow::createAttribute(
 
   for (auto& color_info : m_table_index_map) {
     Euclid::Table::Row::cell_type flux_1_cell = row[color_info.second.first.first];
-    Euclid::Table::Row::cell_type error_1_cell = row[color_info.second.first.second];
-    Euclid::Table::Row::cell_type flux_2_cell = row[color_info.second.second.first];
-    Euclid::Table::Row::cell_type error_2_cell = row[color_info.second.second.second];
-
     double flux_1 = boost::apply_visitor(Table::CastVisitor<double>{}, flux_1_cell);
-    double error_1 = boost::apply_visitor(Table::CastVisitor<double>{}, error_1_cell);
+
+    double error_1 = m_default_error_value;
+    if (color_info.second.first.second != -1) {
+      Euclid::Table::Row::cell_type error_1_cell = row[color_info.second.first.second];
+      error_1 = boost::apply_visitor(Table::CastVisitor<double>{}, error_1_cell);
+    }
+
+    Euclid::Table::Row::cell_type flux_2_cell = row[color_info.second.second.first];
     double flux_2 = boost::apply_visitor(Table::CastVisitor<double>{}, flux_2_cell);
-    double error_2 = boost::apply_visitor(Table::CastVisitor<double>{}, error_2_cell);
+
+    double error_2 = m_default_error_value;
+    if (color_info.second.second.second != -1) {
+        Euclid::Table::Row::cell_type error_2_cell = row[color_info.second.second.second];
+        error_2 = boost::apply_visitor(Table::CastVisitor<double>{}, error_2_cell);
+    }
 
     if (std::isinf(flux_1) ){
       throw SourceCatalog::PhotometryParsingException(
