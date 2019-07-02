@@ -44,9 +44,7 @@ public:
 
 
   std::string getOutputCatalogName() const;
-  std::string getOutputCellPDZName() const;
   std::string getInputSOMFileName() const;
-  std::string getFlagColumnName() const;
 
 
 
@@ -54,8 +52,6 @@ private:
 
   std::string m_input_som_file = "";
   std::string m_output_catalog_name = "";
-  std::string m_output_cell_pdz_name = "";
-  std::string m_flag_column_name = "";
 
 
 }; /* End of ProjectCatalogConfig class */

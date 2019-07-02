@@ -76,6 +76,7 @@ elements_add_unit_test(PHZ_SOMBiasCorrection_PdzCatalogConfig tests/src/PdzCatal
 #  elements_install_python_modules()
 #  elements_install_scripts()
 #===============================================================================
+elements_install_python_modules() 
 
 #===============================================================================
 # Declare the Python programs here
@@ -83,7 +84,7 @@ elements_add_unit_test(PHZ_SOMBiasCorrection_PdzCatalogConfig tests/src/PdzCatal
 # elements_add_python_program(PythonProgramExample
 #                             ElementsExamples.PythonProgramExample)
 #===============================================================================
-
+elements_add_python_program(StackPDZForSOM PHZ_SOMBiasCorrection.StackPDZ)
 #===============================================================================
 # Add the elements_install_conf_files macro
 # Examples:
