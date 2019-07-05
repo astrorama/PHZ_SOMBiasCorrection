@@ -30,8 +30,8 @@ def defineSpecificProgramOptions():
     
     parser.add_argument('--input_catalog_file', type=str, 
                          help='The .fits file containing the data')   
-    parser.add_argument('--input_cell_id_col', type=str, default="BIAS_ID", 
-                         help='The name of the  input file\'s column containing the SOM cell attribution (default=BIAS_ID)')
+    parser.add_argument('--input_cell_id_col', type=str, default="SOM_CELL", 
+                         help='The name of the  input file\'s column containing the SOM cell attribution (default=SOM_CELL)')
     parser.add_argument('--input_pdz_col', type=str, 
                          help='The name of the  input file\'s column containing the PDZ')
     parser.add_argument('--input_weight_col', type=str, 
@@ -112,7 +112,7 @@ def createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_col
 def mainMethod(args):# Read and check input
     som_dim_1 = args.som_size_x
     som_dim_2 = args.som_size_y
-    pdz_size = pdz_size
+    pdz_size = args.pdz_size
     input_cat = _inputFilePath(args)
     cell_id_column= args.input_cell_id_col
     pdf_column = args.input_pdz_col
@@ -140,7 +140,6 @@ def mainMethod(args):# Read and check input
     logger.info('# Writing the catalog : {}'.format(output_cat))
     t = createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_column)
     
-    os.remove(output_cat)
     t.write(output_cat, format='fits') 
 
     
