@@ -31,8 +31,6 @@ public:
    */
   std::map<std::string, OptionDescriptionList> getProgramOptions() override;
 
-
-  void preInitialize(const UserValues& args) override;
   /**
    * @brief
    * Adds the ColorAttributeFromRow handler to the CatalogConfig

@@ -8,7 +8,6 @@
 #include "PHZ_SOMBiasCorrection/ComputeSomMeanSpecZConfig.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SpecZCatalogConfig.h"
-#include "PHZ_SOMBiasCorrection/PipelineTaskConfig.h"
 
 
 namespace po = boost::program_options;
@@ -22,10 +21,8 @@ static Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSp
 
 static const std::string INPUT_TRAINED_SOM {"input-trained-SOM"};
 static const std::string OUTPUT_SPEC_Z_NAME {"output-som-spec-z"};
-static const std::string WORK_DIR {"workdir"};
 
 ComputeSomMeanSpecZConfig::ComputeSomMeanSpecZConfig(long manager_id) : Configuration(manager_id) {
-  declareDependency<PipelineTaskConfig>();
   auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
   manager.registerConfiguration<SpecZCatalogConfig>();
   manager.registerConfiguration<ColorCatalogConfig>();
@@ -33,7 +30,7 @@ ComputeSomMeanSpecZConfig::ComputeSomMeanSpecZConfig(long manager_id) : Configur
 }
 
 auto ComputeSomMeanSpecZConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
-  return {{"COmpute SOM Mean Spec Z Catalog options", {
+  return {{"Compute SOM Mean Spec Z Catalog options", {
       {INPUT_TRAINED_SOM.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
           "Input SOM file"},
       {OUTPUT_SPEC_Z_NAME.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
@@ -41,11 +38,6 @@ auto ComputeSomMeanSpecZConfig::getProgramOptions() -> std::map<std::string, Opt
     }}};
 }
 
-void ComputeSomMeanSpecZConfig::preInitialize(const UserValues& args) {
-  if (args.find(WORK_DIR) != args.end()) {
-     getDependency<Euclid::Configuration::CatalogConfig>().setBaseDir(args.at(WORK_DIR).as<std::string>());
-   }
-}
 
 void ComputeSomMeanSpecZConfig::initialize(const UserValues& args) {
 
@@ -71,7 +63,7 @@ std::string ComputeSomMeanSpecZConfig::getInputSOMFileName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getInputSOMFileName() call to uninitialized ProjectCatalogConfig";
   }
-  return  getDependency<PipelineTaskConfig>().placeInWorkDir(m_input_som_file);
+  return  m_input_som_file;
 }
 
 
@@ -79,7 +71,7 @@ std::string ComputeSomMeanSpecZConfig::getOutputSpecZCatalogName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getOutputSpecZCatalogName() call to uninitialized ProjectCatalogConfig";
   }
-  return  getDependency<PipelineTaskConfig>().placeInWorkDir(m_output_spec_z_catalog_name);
+  return  m_output_spec_z_catalog_name;
 }
 
 } // Configuration namespace

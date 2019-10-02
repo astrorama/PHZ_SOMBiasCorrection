@@ -64,6 +64,8 @@ BOOST_AUTO_TEST_CASE( nominal_test ) {
   auto temp_dir = Elements::TempDir();
   std::string out_cat = temp_dir.path().string()+ "/test_output_cat.fits";
   SourcesCellPersistance::WriteToFile(sources_id,sources_cell,out_cat);
+  std::string out_ascii_cat = temp_dir.path().string()+ "/test_output_cat.ascii";
+   SourcesCellPersistance::WriteToFile(sources_id,sources_cell,out_ascii_cat);
 
 
   // get the reader based on the extention

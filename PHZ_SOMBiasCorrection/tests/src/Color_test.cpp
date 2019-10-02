@@ -1,0 +1,119 @@
+/*
+ * Copyright (C) 2012-2020 Euclid Science Ground Segment
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 3.0 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this library; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ */
+
+/**
+ * @file tests/src/Color_test.cpp
+ * @date 14/06/2018
+ * @author dubathf
+ */
+
+#include <boost/test/unit_test.hpp>
+#include <memory>
+#include <string>
+#include <vector>
+#include "ElementsKernel/Exception.h"
+
+
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+
+using namespace Euclid::PHZ_SOMBiasCorrection;
+
+//-----------------------------------------------------------------------------
+
+BOOST_AUTO_TEST_SUITE (PdzCatalogConfig_test)
+
+//-----------------------------------------------------------------------------
+
+BOOST_AUTO_TEST_CASE( colorPair_test ) {
+
+  ColorErrorPair testpair{21,33};
+  BOOST_CHECK_CLOSE(21,testpair.color,0.01);
+  BOOST_CHECK_CLOSE(33,testpair.error,0.01);
+
+  ColorErrorPair otherTestPair{testpair};
+  BOOST_CHECK_CLOSE(21,otherTestPair.color,0.01);
+  BOOST_CHECK_CLOSE(33,otherTestPair.error,0.01);
+
+}
+
+//-----------------------------------------------------------------------------
+BOOST_AUTO_TEST_CASE( colorConstructor_test ) {
+ // Nominal case
+  ColorErrorPair testpair_1{21,33};
+  ColorErrorPair testpair_2{31,43};
+  ColorErrorPair testpair_3{41,53};
+  std::vector<ColorErrorPair> color_vector{testpair_1,testpair_2,testpair_3};
+
+  std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr {
+       new std::vector<std::string> { "Filter_1", "Filter_2","Filter_3" } };
+  BOOST_CHECK_NO_THROW(Color(filter_name_vector_ptr,color_vector));
+
+  // too few  filters
+  ColorErrorPair testpair_4{51,63};
+  std::vector<ColorErrorPair> color_vector_2{testpair_1,testpair_2,testpair_3,testpair_4};
+  BOOST_CHECK_THROW(Color(filter_name_vector_ptr, color_vector_2), Elements::Exception);
+
+  //nullptr case
+  BOOST_CHECK_THROW(Color(nullptr, color_vector), Elements::Exception);
+}
+
+BOOST_AUTO_TEST_CASE( iterator_test ) {
+   ColorErrorPair testpair_1{21,33};
+   ColorErrorPair testpair_2{31,43};
+   ColorErrorPair testpair_3{41,53};
+   std::vector<ColorErrorPair> color_vector{testpair_1,testpair_2,testpair_3};
+
+   std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr {
+        new std::vector<std::string> { "Filter_1", "Filter_2","Filter_3" } };
+   Color test_color{filter_name_vector_ptr,color_vector};
+
+   BOOST_CHECK_EQUAL(test_color.size(),3);
+   auto iter = test_color.begin();
+   BOOST_CHECK(iter==test_color.begin());
+   BOOST_CHECK_EQUAL(iter.Name(),"Filter_1");
+   BOOST_CHECK_CLOSE((*iter).color,21,0.01);
+   BOOST_CHECK_CLOSE((*iter).error,33,0.01);
+   ++iter;
+   BOOST_CHECK_EQUAL(iter.Name(),"Filter_2");
+   BOOST_CHECK_CLOSE((*iter).color,31,0.01);
+   BOOST_CHECK_CLOSE((*iter).error,43,0.01);
+   BOOST_CHECK(iter!=test_color.begin());
+
+}
+
+BOOST_AUTO_TEST_CASE( find_test ) {
+   ColorErrorPair testpair_1{21,33};
+   ColorErrorPair testpair_2{31,43};
+   ColorErrorPair testpair_3{41,53};
+   std::vector<ColorErrorPair> color_vector{testpair_1,testpair_2,testpair_3};
+
+   std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr {
+        new std::vector<std::string> { "Filter_1", "Filter_2","Filter_3" } };
+   Color test_color{filter_name_vector_ptr,color_vector};
+   auto pair_ptr=test_color.find("Filter_2");
+   BOOST_CHECK_CLOSE(pair_ptr->color,31,0.01);
+   BOOST_CHECK_CLOSE(pair_ptr->error,43,0.01);
+   auto pair_ptr_null=test_color.find("Filter_100");
+   BOOST_CHECK(pair_ptr_null==nullptr);
+
+
+}
+
+BOOST_AUTO_TEST_SUITE_END ()
+
+

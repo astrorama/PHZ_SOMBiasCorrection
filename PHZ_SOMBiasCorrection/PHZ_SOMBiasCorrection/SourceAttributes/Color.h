@@ -21,8 +21,6 @@ struct ColorErrorPair {
   double error;
   ColorErrorPair(double color, double error);
   ColorErrorPair(const ColorErrorPair&) = default;
-  bool operator==(const ColorErrorPair& other) const;
-  bool operator!=(const ColorErrorPair& other) const;
 };
 
 

@@ -31,8 +31,6 @@ public:
    */
   std::map<std::string, OptionDescriptionList> getProgramOptions() override;
 
-
-  void preInitialize(const UserValues& args) override;
   /**
    * @brief
    * Adds the ColorAttributeFromRow handler to the CatalogConfig
@@ -47,11 +45,11 @@ public:
   std::string getInputSOMFileName() const;
 
 
-
 private:
 
   std::string m_input_som_file = "";
   std::string m_output_catalog_name = "";
+  
 
 
 }; /* End of ProjectCatalogConfig class */
