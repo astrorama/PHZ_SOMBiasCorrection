@@ -9,7 +9,6 @@
 #include <streambuf>
 #include "ElementsKernel/Logging.h"
 #include "PHZ_SOMBiasCorrection/MergeSomPdzConfig.h"
-#include "PHZ_SOMBiasCorrection/PipelineTaskConfig.h"
 
 
 namespace po = boost::program_options;
@@ -24,9 +23,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("MergeSomPdzConfi
 static const std::string INPUT_SOM_PDZ_FILE_LIST {"input-som-pdz-file-list"};
 static const std::string OUTPUT_SOM_PDZ {"output-som-pdz"};
 
-MergeSomPdzConfig::MergeSomPdzConfig(long manager_id) : Configuration(manager_id) {
-  declareDependency<PipelineTaskConfig>();
-}
+MergeSomPdzConfig::MergeSomPdzConfig(long manager_id) : Configuration(manager_id) {}
 
 auto MergeSomPdzConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
   return {{"Merge SOM PDZ options", {
@@ -63,26 +60,22 @@ void MergeSomPdzConfig::initialize(const UserValues& args) {
     throw Elements::Exception() << "missing value for argument "<<INPUT_SOM_PDZ_FILE_LIST;
   }
 
-  input_json_file = getDependency<PipelineTaskConfig>().placeInWorkDir(input_json_file);
   // Open json file
   auto raw_list = readJson(input_json_file);
-  // collect the listed files
-  std::vector<std::string> list_file;
-  for ( auto& f : raw_list){
-    list_file.push_back(getDependency<PipelineTaskConfig>().placeInWorkDir(f));
-  }
+
   // check total number>=2
-  if (list_file.size()==0){
+  if (raw_list.size()==0){
        throw Elements::Exception() << "The input list do not contains enough files ";
   }
-  m_input_files = list_file;
+  m_input_files = raw_list;
 
   if ( args.find(OUTPUT_SOM_PDZ) != args.end() ) {
     m_output_file = args.at(OUTPUT_SOM_PDZ).as<std::string>();
-   }
-   if (m_output_file.size()==0){
+  }
+
+  if (m_output_file.size()==0){
      throw Elements::Exception() << "missing value for argument "<<OUTPUT_SOM_PDZ;
-   }
+  }
 }
 
 
@@ -101,7 +94,7 @@ std::string MergeSomPdzConfig::getOutputSOMPDZName() const{
   if (getCurrentState() < State::INITIALIZED) {
       throw Elements::Exception() << "getOutputSOMPDZName() call to uninitialized MergeSomPdzConfig";
   }
-  return getDependency<PipelineTaskConfig>().placeInWorkDir(m_output_file);
+  return m_output_file;
 }
 
 } // Configuration namespace
