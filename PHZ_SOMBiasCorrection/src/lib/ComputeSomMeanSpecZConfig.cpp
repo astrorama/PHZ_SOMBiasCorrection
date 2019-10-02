@@ -30,7 +30,7 @@ ComputeSomMeanSpecZConfig::ComputeSomMeanSpecZConfig(long manager_id) : Configur
 }
 
 auto ComputeSomMeanSpecZConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
-  return {{"COmpute SOM Mean Spec Z Catalog options", {
+  return {{"Compute SOM Mean Spec Z Catalog options", {
       {INPUT_TRAINED_SOM.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
           "Input SOM file"},
       {OUTPUT_SPEC_Z_NAME.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
