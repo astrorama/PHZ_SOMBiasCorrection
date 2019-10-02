@@ -36,6 +36,9 @@
 
 namespace Euclid{
 namespace PHZ_SOMBiasCorrection {
+    
+
+    
 
 Euclid::SOM::LearningRestraintFunc::Signature powerDecay(double initial_rate) {
   return [initial_rate](std::size_t iteration, std::size_t total_iterations) -> double {
@@ -43,35 +46,47 @@ Euclid::SOM::LearningRestraintFunc::Signature powerDecay(double initial_rate) {
   };
 }
 
-auto weight_func = [](const std::vector<double>& vt) {
-    std::array<double, 7> return_array;
-    std::copy_n(vt.begin(), vt.size(), return_array.begin());
-    return return_array;
-  };
+template<typename RA>
+class WeightFunctor{
+    public:
+      RA operator () (const std::vector<double>& vt){
+        RA return_array;
+        std::copy_n(vt.begin(), vt.size(), return_array.begin());
+        return return_array;
+      }
+};
 
-auto source_weight_func = [](const SourceCatalog::Source&  src ) {
-    std::array<double, 7> return_array;
+template<typename RA>
+class SourceWeightFunctor{
+    public:
+      RA operator () (const SourceCatalog::Source&  src ) {
+        RA return_array;
 
-    int i=0;
-    for (auto color_iter = src.getAttribute<Color>()->begin();color_iter != src.getAttribute<Color>()->end();++color_iter ){
-      return_array[i]=(*color_iter).color;
-      ++i;
-    }
+        int i=0;
+        for (auto color_iter = src.getAttribute<Color>()->begin();color_iter != src.getAttribute<Color>()->end();++color_iter ){
+          return_array[i]=(*color_iter).color;
+          ++i;
+        }
 
-    return return_array;
-  };
+        return return_array;
+      };
+};
 
-auto source_error_func = [](const SourceCatalog::Source& src ) {
-    std::array<double, 7> return_array;
+template<typename RA>
+class SourceErrorFunctor{
+    public:
+      RA operator () (const SourceCatalog::Source& src ) {
+        RA return_array;
 
-    int i=0;
-    for (auto color_iter = src.getAttribute<Color>()->begin();color_iter != src.getAttribute<Color>()->end();++color_iter ){
-         return_array[i]=(*color_iter).error;
-         ++i;
-    }
+        int i=0;
+        for (auto color_iter = src.getAttribute<Color>()->begin();color_iter != src.getAttribute<Color>()->end();++color_iter ){
+             return_array[i]=(*color_iter).error;
+             ++i;
+        }
 
-    return return_array;
-  };
+        return return_array;
+      };
+};
 
 
 auto adder = [](std::vector<double>& cell, const SourceCatalog::Source& src) {

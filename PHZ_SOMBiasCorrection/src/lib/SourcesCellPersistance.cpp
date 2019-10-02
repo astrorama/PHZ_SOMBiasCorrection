@@ -36,7 +36,7 @@ namespace Euclid{
 namespace PHZ_SOMBiasCorrection {
 
 
- void SourcesCellPersistance::WriteToFile(const std::vector<long>& sources_id,
+ void SourcesCellPersistance::WriteToFile(const std::vector<SourceCatalog::Source::id_type>& sources_id,
                           const std::vector<std::pair<unsigned int, unsigned int>>& sources_cell,
                           std::string path){
     if (sources_id.size()!=sources_cell.size()){
@@ -64,7 +64,7 @@ namespace PHZ_SOMBiasCorrection {
    std::vector<Table::Row> row_list {};
    for (unsigned int i=0;i<sources_id.size();++i){
       std::vector<Euclid::Table::Row::cell_type> values {
-                    long(sources_id[i]),
+                    sources_id[i],
                      int(sources_cell[i].first*10000 + sources_cell[i].second)
       };
       Euclid::Table::Row row {values, column_info};

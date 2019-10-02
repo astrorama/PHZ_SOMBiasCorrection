@@ -29,11 +29,13 @@
 
 #include <boost/program_options.hpp>
 #include "ElementsKernel/ProgramHeaders.h"
+#include "ElementsKernel/Exception.h"
 
 #include "Configuration/Utils.h"
 #include "Configuration/ConfigManager.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
+#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
 
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "SOM/SOM.h"
@@ -43,6 +45,8 @@
 #include "SOM/SamplingPolicy.h"
 #include "SOM/SOMTrainer.h"
 #include "SOM/serialize.h"
+
+#include "SourceCatalog/Catalog.h"
 
 #include <utility>
 
@@ -55,10 +59,48 @@ using boost::program_options::value;
 
 
 static Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
-
-
-
 static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
+
+
+static constexpr int min_size = 3;
+static constexpr int max_size = 30;
+
+template <int ND>
+void trainSom(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>& args) {
+  auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
+
+  logger.info("Creating the SOM");
+  auto x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
+  auto y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
+  Euclid::SOM::SOM<ND> som {x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
+
+  logger.info("Training the map");
+  auto nb_iteration = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getIterationNumber();
+  Euclid::SOM::SOMTrainer trainer{Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3),
+                                  Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
+  auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
+  trainer.train(som,
+               nb_iteration,
+               catalog.begin(),
+               catalog.end(),
+               source_weight_functor,
+               Euclid::SOM::SamplingPolicy::bootstrapFactory(catalog.begin()));
+
+
+  auto output_som_file = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getOutputFileName();
+  logger.info("Saving SOM to file :" + output_som_file);
+  std::ofstream output(output_som_file, std::ios::binary);
+  Euclid::SOM::somBinaryExport(output, som);
+}
+
+template <int N>
+void populateMap(std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>>& map) {
+  map[N] = trainSom<N>;
+  populateMap<N-1>(map);
+}
+
+template<>
+void populateMap<min_size>(std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>>&) {}
 
 
 
@@ -73,39 +115,26 @@ public:
   }
 
   Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
-
     Elements::Logging logger = Elements::Logging::getLogger("TrainSOM");
 
     auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
 
-    auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
-
-    logger.info("Creating the SOM");
-    auto x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
-    auto y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
-
-    Euclid::SOM::SOM<7> som {x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
-
-    logger.info("Training the map");
-    Euclid::SOM::SOMTrainer trainer { Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3), Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
-
-    auto nb_iteration = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getIterationNumber();
-    trainer.train(som,
-                  nb_iteration,
-                  catalog.begin(),
-                  catalog.end(),
-                  Euclid::PHZ_SOMBiasCorrection::source_weight_func,
-                  Euclid::SOM::SamplingPolicy::bootstrapFactory(catalog.begin()));
-
-
-    auto output_som_file = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getOutputFileName();
-    logger.info("Save the SOM to :" + output_som_file);
-
-    {
-      std::ofstream output( output_som_file, std::ios::binary );
-      Euclid::SOM::somBinaryExport(output, som);
+    size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+    if (color_number < min_size || color_number > max_size) {
+       throw Elements::Exception() << "The number of colors (" << color_number
+                                   << ") is not compatible with the expected number (["
+                                   << min_size <<";"<< max_size << ")";
     }
+
+    std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>> func_map {};
+    populateMap<max_size>(func_map);
+
+    func_map.at(color_number)(config_manager, args);
+
+    logger.info("#");
+    logger.info("# Exiting mainMethod()");
+    logger.info("#");
 
     return Elements::ExitCode::OK;
   }

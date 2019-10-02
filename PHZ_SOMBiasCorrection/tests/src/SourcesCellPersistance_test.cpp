@@ -48,7 +48,7 @@ BOOST_AUTO_TEST_SUITE (SourcesCellPersistance_test)
 
 BOOST_AUTO_TEST_CASE( inconsistant_throw_test ) {
 
-  std::vector<long> sources_id {1,2,3,4};
+  std::vector<SourceCatalog::Source::id_type> sources_id {1,2,3,4};
   std::vector<std::pair<unsigned int, unsigned int>> sources_cell {std::make_pair(1,1),std::make_pair(1,2)};
 
   BOOST_CHECK_THROW(SourcesCellPersistance::WriteToFile(sources_id,sources_cell,"test.fits"),Elements::Exception);
@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE( inconsistant_throw_test ) {
 
 BOOST_AUTO_TEST_CASE( nominal_test ) {
 
-  std::vector<long> sources_id {1,2};
+  std::vector<SourceCatalog::Source::id_type> sources_id {1,2};
   std::vector<std::pair<unsigned int, unsigned int>> sources_cell {std::make_pair(1,2),std::make_pair(3,4)};
 
   BOOST_CHECK(true);
@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE( nominal_test ) {
   BOOST_CHECK_EQUAL(table.getColumnInfo()->size(),2);
   int i=0;
   for (auto& row : table){
-      BOOST_CHECK_EQUAL( sources_id[i], boost::apply_visitor(Table::CastVisitor<long>{},row["OBJECT_ID"]));
+      BOOST_CHECK_EQUAL(boost::get<int64_t>(sources_id[i]), boost::apply_visitor(Table::CastVisitor<long>{}, row["OBJECT_ID"]));
       long left=sources_cell[i].first*10000 + sources_cell[i].second;
       long right=boost::apply_visitor(Table::CastVisitor<long>{},row["BIAS_MAP_ID"]);
       BOOST_CHECK_MESSAGE(left== right, "expected:"+std::to_string(left)+" actual:"+std::to_string(right) );

@@ -20,7 +20,8 @@ class  ColorAttributeFromRow : public SourceCatalog::AttributeFromRow {
 public:
 
   ColorAttributeFromRow(std::shared_ptr<Euclid::Table::ColumnInfo> column_info_ptr,
-      const std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>>& filter_name_mapping);
+      const std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>>& filter_name_mapping,
+      std::string missing_error_key, double default_error_value);
 
   virtual ~ColorAttributeFromRow();
 
@@ -34,7 +35,7 @@ private:
   /*
    * Map the correspondence between the filterName and the indexes used in the Table columns
    */
-  std::map<std::string, std::pair<std::pair<size_t, size_t>,std::pair<size_t, size_t>>> m_table_index_map;
+  std::map<std::string, std::pair<std::pair<size_t, int>,std::pair<size_t, int>>> m_table_index_map;
 
 
 
@@ -42,6 +43,8 @@ private:
    * Pointer to the shared color name vector
    */
   std::shared_ptr<std::vector<std::string>> m_color_name_vector_ptr;
+  std::string m_missing_error_key;
+  double m_default_error_value;
 
 
 };

@@ -28,6 +28,7 @@
 #include <vector>
 #include <string>
 #include <utility>
+#include "SourceCatalog/Source.h"
 
 
 namespace Euclid{
@@ -48,7 +49,7 @@ public:
   virtual ~SourcesCellPersistance() = default;
 
   
-  static void WriteToFile(const std::vector<long>& sources_id, 
+  static void WriteToFile(const std::vector<SourceCatalog::Source::id_type>& sources_id,
                           const std::vector<std::pair<unsigned int, unsigned int>>& sources_cell, 
                           std::string path);
 
