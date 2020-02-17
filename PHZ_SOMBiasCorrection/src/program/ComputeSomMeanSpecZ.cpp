@@ -82,7 +82,7 @@ static constexpr int min_size = 3;
 static constexpr int max_size = 30;
 
 template <int ND>
-void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>& args) {
+void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
     logger.info("Reading the SOM from :" + input_som);
     std::ifstream bin_file_stream( input_som, std::ios::binary );

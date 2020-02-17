@@ -8,7 +8,7 @@
 #include <CCfits/CCfits>
 #include "ElementsKernel/Exception.h"
 #include "SOM/SOMProjector.h"
-#include "SOM/_impl/ImplTools.h"
+#include "SOM/ImplTools.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
 #include "Table/TableWriter.h"
 #include "Table/AsciiWriter.h"
@@ -17,6 +17,7 @@
 #include "Table/Table.h"
 #include "Table/Row.h"
 #include "ElementsKernel/Logging.h"
+#include "AlexandriaKernel/memory_tools.h" // make_unique
 
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
@@ -29,12 +30,12 @@ void pdfGridFitsExport(const std::string& filename, const SOM::SOMProjector::Pro
   // get the writer based on the extention
      std::unique_ptr<Table::TableWriter> writer {};
      if (filename.find(".fits") != std::string::npos || filename.find(".FITS") != std::string::npos){
-         writer = make_unique<Table::FitsWriter>(filename);
+         writer = Euclid::make_unique<Table::FitsWriter>(filename);
          static_cast<Table::FitsWriter *>(writer.get())->setFormat(Table::FitsWriter::Format::BINARY);
          static_cast<Table::FitsWriter *>(writer.get())->setHduName("BinaryTable");
          logger_ser.info("FITS file selected");
      } else {
-         writer = make_unique<Table::AsciiWriter>(filename);
+         writer = Euclid::make_unique<Table::AsciiWriter>(filename);
      }
 
   // build the columns list
@@ -138,9 +139,9 @@ void specZGridFitsExport(const std::string& filename, const SOM::SOMProjector::P
   // get the writer based on the extention
      std::unique_ptr<Table::TableWriter> writer {};
      if (filename.find(".fits") != std::string::npos || filename.find(".FITS") != std::string::npos){
-         writer = make_unique<Table::FitsWriter>(filename, true);
+         writer = Euclid::make_unique<Table::FitsWriter>(filename, true);
      } else {
-         writer = make_unique<Table::AsciiWriter>(filename);
+         writer = Euclid::make_unique<Table::AsciiWriter>(filename);
      }
 
   // build the columns list

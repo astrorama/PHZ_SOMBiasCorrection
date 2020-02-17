@@ -66,7 +66,7 @@ static constexpr int min_size = 3;
 static constexpr int max_size = 30;
 
 template <int ND>
-void trainSom(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>& args) {
+void trainSom(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
   auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
 
   logger.info("Creating the SOM");

@@ -35,7 +35,7 @@
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/MergeSomPdzConfig.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
-#include "SOM/_impl/ImplTools.h"
+#include "SOM/ImplTools.h"
 #include "ElementsKernel/Exception.h"
 #include "SOM/SOMProjector.h"
 
