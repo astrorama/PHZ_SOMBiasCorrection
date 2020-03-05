@@ -53,7 +53,8 @@ elements_add_executable(ProjectCatalog src/program/ProjectCatalog.cpp
 elements_add_executable(MergeSomPdz src/program/MergeSomPdz.cpp
                      LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
 elements_add_executable(ComputeSomMeanSpecZ src/program/ComputeSomMeanSpecZ.cpp
-                     LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection)
+                     INCLUDE_DIRS ElementsKernel PHZ_SOMBiasCorrection SOM
+                     LINK_LIBRARIES ElementsKernel PHZ_SOMBiasCorrection SOM )
 
 #===============================================================================
 # Declare the Boost tests here
