@@ -36,6 +36,8 @@ def defineSpecificProgramOptions():
                          help='The name of the  input file\'s column containing the PDZ')
     parser.add_argument('--input_weight_col', type=str, 
                          help='The name of the  input file\'s column containing the weight')
+    parser.add_argument('--weight_method_name', type=str, default="DEFAULT",
+                         help='The name of the method used to compute the weight')
     
     
     parser.add_argument('--output_file', type=str, 
@@ -141,5 +143,9 @@ def mainMethod(args):# Read and check input
     t = createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_column)
     
     t.write(output_cat, format='fits') 
-
+    # Add the header keyword
+    hdulist = fits.open(output_cat)
+    hdulist[1].header['WLMETHOD'] = args.weight_method_name
+    hdulist.writeto(output_cat, overwrite=True)
+    
     
