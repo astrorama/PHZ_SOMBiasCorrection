@@ -39,13 +39,19 @@ namespace PHZ_SOMBiasCorrection {
     
 
     
-
+/*
+ * Implement a LearningRestraintFunction defined a s a power decay
+ *  @param initial_rate is the initial parameter which power is taken
+ */
 Euclid::SOM::LearningRestraintFunc::Signature powerDecay(double initial_rate) {
   return [initial_rate](std::size_t iteration, std::size_t total_iterations) -> double {
-    return std::pow(initial_rate, iteration / total_iterations);
+    return std::pow(initial_rate, (1.0*iteration) / total_iterations);
   };
 }
 
+/*
+ * copy the weight as an array
+ */
 template<typename RA>
 class WeightFunctor{
     public:
@@ -56,6 +62,10 @@ class WeightFunctor{
       }
 };
 
+/*
+ * Copy the source color in an array
+ *  @param src the reference to the source object
+ */
 template<typename RA>
 class SourceWeightFunctor{
     public:
@@ -72,6 +82,10 @@ class SourceWeightFunctor{
       };
 };
 
+/*
+ *  Copy the source color error in an array
+ *  @param src the reference to the source object
+ */
 template<typename RA>
 class SourceErrorFunctor{
     public:
@@ -88,7 +102,12 @@ class SourceErrorFunctor{
       };
 };
 
-
+/*
+ * Stack the PDZ of a source to a Cell
+ *  @param cell the stacked pdf for a cell
+ *  @param src the reference to the source object
+ *
+ */
 auto adder = [](std::vector<double>& cell, const SourceCatalog::Source& src) {
    auto source_iter = src.getAttribute<SourceCatalog::Pdf<double>>()->getPdf("PDZ").begin();
    auto cell_iter =cell.begin();
@@ -100,7 +119,12 @@ auto adder = [](std::vector<double>& cell, const SourceCatalog::Source& src) {
   };
 
 
-
+/*
+ * Add the Spec Z from a source to the cell accumulator (and count the sources added in a cell)
+ *  @param cell sum of the spec Z, number of source pair for a cell
+ *  @param src the reference to the source object
+ *
+ */
 auto specZAdder = [](std::pair<double, double>& cell, const SourceCatalog::Source& src) {
    auto source_spec_z = src.getAttribute<SourceCatalog::SpectroscopicRedshift>()->getValue();
    cell.first+=source_spec_z;
