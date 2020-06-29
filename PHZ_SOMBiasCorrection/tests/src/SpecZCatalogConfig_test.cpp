@@ -54,7 +54,7 @@ struct ConfigManager_fixture {
 };
 //-----------------------------------------------------------------------------
 
-BOOST_AUTO_TEST_SUITE (ColorCatalogConfig_test)
+BOOST_AUTO_TEST_SUITE (SpecZCatalogConfig_test)
 
 //-----------------------------------------------------------------------------
 
@@ -125,7 +125,7 @@ BOOST_FIXTURE_TEST_CASE(init_test, ConfigManager_fixture) {
 
   auto table = Table {std::move(row_list)};
 
-  Elements::TempDir temp_dir;
+  Elements::TempDir temp_dir{};
   std::string fits_filename {"catalog.fits"};
   fs::path absolute_filename = temp_dir.path() / fits_filename;
 
@@ -146,6 +146,7 @@ BOOST_FIXTURE_TEST_CASE(init_test, ConfigManager_fixture) {
   // Then
 
   config_manager.initialize(options_map);
+
 
 }
 
