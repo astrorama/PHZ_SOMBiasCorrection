@@ -68,8 +68,17 @@ BOOST_AUTO_TEST_CASE( colorConstructor_test ) {
   std::vector<ColorErrorPair> color_vector_2{testpair_1,testpair_2,testpair_3,testpair_4};
   BOOST_CHECK_THROW(Color(filter_name_vector_ptr, color_vector_2), Elements::Exception);
 
+  try{
+        Color(filter_name_vector_ptr, color_vector_2);
+    } catch (Elements::Exception& ex) {
+      BOOST_CHECK(ex.what() == "Color names vector " +std::to_string(filter_name_vector_ptr->size())+
+          " has different size than the values vector " +std::to_string( color_vector_2.size()));
+    }
+
   //nullptr case
   BOOST_CHECK_THROW(Color(nullptr, color_vector), Elements::Exception);
+
+
 }
 
 BOOST_AUTO_TEST_CASE( iterator_test ) {
@@ -93,6 +102,11 @@ BOOST_AUTO_TEST_CASE( iterator_test ) {
    BOOST_CHECK_CLOSE((*iter).color,31,0.01);
    BOOST_CHECK_CLOSE((*iter).error,43,0.01);
    BOOST_CHECK(iter!=test_color.begin());
+   ++iter;
+   BOOST_CHECK(iter!=test_color.end());
+   ++iter;
+   BOOST_CHECK(iter == test_color.end());
+
 
 }
 
