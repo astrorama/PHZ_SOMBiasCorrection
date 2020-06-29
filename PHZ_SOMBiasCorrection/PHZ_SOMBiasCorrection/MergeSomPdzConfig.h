@@ -40,6 +40,8 @@ public:
    */
   void initialize(const UserValues& args) override;
 
+  static std::vector<std::string> readJson(std::string json_path);
+
 
   std::vector<std::string> getInputSOMPDZfiles() const;
   std::string getOutputSOMPDZName() const;

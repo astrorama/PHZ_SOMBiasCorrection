@@ -35,7 +35,7 @@ auto MergeSomPdzConfig::getProgramOptions() -> std::map<std::string, OptionDescr
 }
 
 
-std::vector<std::string> readJson(std::string json_path){
+std::vector<std::string> MergeSomPdzConfig::readJson(std::string json_path){
   std::ifstream t(json_path);
   std::stringstream buffer;
   buffer << t.rdbuf();
@@ -64,7 +64,7 @@ void MergeSomPdzConfig::initialize(const UserValues& args) {
   auto raw_list = readJson(input_json_file);
 
   // check total number>=2
-  if (raw_list.size()==0){
+  if (raw_list.size()<2){
        throw Elements::Exception() << "The input list do not contains enough files ";
   }
   m_input_files = raw_list;

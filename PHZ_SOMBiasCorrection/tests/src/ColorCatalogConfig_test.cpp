@@ -105,7 +105,7 @@ BOOST_FIXTURE_TEST_CASE(initialize_missing_color_test, ConfigManager_fixture) {
        {{std::int64_t{10}, 20.0, 30.0, 40.0, 2.0, 3.0}, column_info}
      };
    auto table = Table {std::move(row_list)};
-   Elements::TempDir temp_dir;
+   Elements::TempDir temp_dir{};
    std::string fits_filename {"catalog.fits"};
    fs::path absolute_filename = temp_dir.path() / fits_filename;
    std::string file = absolute_filename.string();
