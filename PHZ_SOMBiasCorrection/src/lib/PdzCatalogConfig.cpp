@@ -24,6 +24,24 @@
 
 #include <CCfits/CCfits>
 #include <boost/algorithm/string/replace.hpp>
+/*
+ * Copyright (C) 2012-2020 Euclid Science Ground Segment
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 3.0 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this library; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ */
+
 #include <boost/algorithm/string/split.hpp>
 #include <boost/algorithm/string/classification.hpp>
 
@@ -69,28 +87,6 @@ void PdzCatalogConfig::initialize(const UserValues& args) {
   if (getDependency<CatalogConfig>().getColumnInfo()->find(pdz_col) == nullptr) {
     throw Elements::Exception() << "Input catalog does not contain the column " << pdz_col;
   }
- /*
-  // Get the FITS header comments
-  auto fits_filename = getDependency<CatalogConfig>().getFilename();
-  CCfits::FITS fits {fits_filename.string()};
-  auto comment = fits.extension(1).getComments();
-
-  // Keep only the part of the Z knot values
-  boost::replace_all(comment, "\n", "");
-  comment = comment.substr(comment.find("Z-BINS : {") + 10, comment.size());
-  comment = comment.substr(0, comment.find("}"));
-
-  // Split the string
-  std::vector<std::string> zs_str;
-  boost::split(zs_str, comment, boost::is_any_of(","));
-
-  // Convert the string values to doubles
-  std::vector<double> zs;
-  for (auto& s : zs_str) {
-    zs.push_back(std::stod(s));
-  }
-
-  */
 
   std::vector<double> zs;
   for (int id=0; id<601; ++id) {

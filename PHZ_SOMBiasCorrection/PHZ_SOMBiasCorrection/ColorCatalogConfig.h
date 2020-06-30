@@ -1,3 +1,26 @@
+/*
+ * Copyright (C) 2012-2020 Euclid Science Ground Segment
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 3.0 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this library; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ */
+
+/**
+ * @file PHZ_SOMBiasCorrection/ColorCatalogConfig.h
+ * @date 07/06/17
+ * @author fdubath
+ */
 
 #ifndef _PHZ_SOM_BIAS_CORRECTION_COLORCATALOGCONFIG_H
 #define _PHZ_SOM_BIAS_CORRECTION_COLORCATALOGCONFIG_H
@@ -10,12 +33,23 @@
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
-
+/**
+ * @class ColorCatalogConfig
+ *
+ * @brief
+ * Configuration class for enabling computation of colors from the photometric catalog input
+ */
 class ColorCatalogConfig : public Configuration::Configuration {
 
 public:
 
-  /// Constructs a new ColorCatalogConfig object
+  /**
+   * @brief
+   * Construct a new ColorCatalogConfig
+   *
+   @param manager_id
+   *    The id of the Config Manager the new object has to be assigned at
+   */
   ColorCatalogConfig(long manager_id);
 
   /// Destructor
@@ -33,13 +67,20 @@ public:
 
   /**
    * @brief
-   * Adds the ColorAttributeFromRow handler to the CatalogConfig
+   * Perform the checks and initialize the internal variable from the input params
    *
    * @param args
    *    The user parameters
    */
   void initialize(const UserValues& args) override;
   
+  /**
+   * @brief
+   * Get the number of colors defined in the configuration inputs
+   *
+   * @return
+   *    The number of colors
+   */
   size_t getColorNumber();
 
 

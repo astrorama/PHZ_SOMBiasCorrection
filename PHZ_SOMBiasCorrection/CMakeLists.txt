@@ -78,6 +78,36 @@ elements_add_unit_test(PHZ_SOMBiasCorrection_SerializeSOMPdf tests/src/serialize
 elements_add_unit_test(PHZ_SOMBiasCorrection_Color tests/src/Color_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
+                     
+elements_add_unit_test(AdditionalFunction_test tests/src/AdditionalFunction_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)            
+                     
+elements_add_unit_test(ColorCatalogConfig_test tests/src/ColorCatalogConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost) 
+                      
+elements_add_unit_test(ProjectCatalogConfig_test tests/src/ProjectCatalogConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)   
+                     
+elements_add_unit_test(ComputeSomMeanSpecZConfig_test tests/src/ComputeSomMeanSpecZConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)                    
+                                        
+elements_add_unit_test(MergeSomPdzConfig_test tests/src/MergeSomPdzConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)  
+                     
+elements_add_unit_test(SOMTrainingConfig_test tests/src/SOMTrainingConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)  
+                     
+elements_add_unit_test(SpecZCatalogConfig_test tests/src/SpecZCatalogConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)           
+
+
 
 
 #===============================================================================
