@@ -70,17 +70,37 @@ using boost::program_options::options_description;
 using boost::program_options::variable_value;
 using boost::program_options::value;
 
-
+/**
+ * @brief logger to report to the user
+ */
 static Elements::Logging logger = Elements::Logging::getLogger("ComputeSomMeanSpecZ");
 
+/**
+ * @brief unique Id of the config manager to be used by the executable
+ */
 static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
 
-
-
-
+/**
+ * @brief minimal number of colors for the SOM
+ */
 static constexpr int min_size = 3;
+
+/**
+ * @brief maximal number of colors for the SOM
+ */
 static constexpr int max_size = 30;
 
+/**
+ * @brief COmpute the MeanSpecZ
+ *
+ * @details
+ *   - Load the SOM model,
+ *   - Read the input catalog
+ *   - Project input sources into SOM's cells
+ *   - store Spec Z into the corresponding sources in the cells
+ *   - compute the mean specZ per cell
+ *   - output the results
+ */
 template <int ND>
 void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
