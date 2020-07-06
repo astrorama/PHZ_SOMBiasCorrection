@@ -124,6 +124,7 @@ elements_install_python_modules()
 #                             ElementsExamples.PythonProgramExample)
 #===============================================================================
 elements_add_python_program(StackPDZForSOM PHZ_SOMBiasCorrection.StackPDZ)
+elements_add_python_program(fitsWlMethodAdder PHZ_SOMBiasCorrection.MergeSomPdzWlMethodAdder)
 #===============================================================================
 # Add the elements_install_conf_files macro
 # Examples:
