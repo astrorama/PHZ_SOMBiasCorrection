@@ -121,17 +121,21 @@ public:
     config_manager.initialize(args);
 
     size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
-    if (color_number < min_size || color_number > max_size) {
-       throw Elements::Exception() << "The number of colors (" << color_number
-                                   << ") is not compatible with the expected number (["
-                                   << min_size <<";"<< max_size << ")";
+    try {
+        if (color_number < min_size || color_number > max_size) {
+           throw Elements::Exception() << "The number of colors (" << color_number
+                                       << ") is not compatible with the expected number (["
+                                       << min_size <<";"<< max_size << ")";
+        }
+
+        std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>> func_map {};
+  
+        populateMap<max_size>(func_map);
+
+        func_map.at(color_number)(config_manager, args);
+    } catch (const Elements::Exception& e) {
+        logger.error()<<e.what();
     }
-
-    std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>> func_map {};
-    populateMap<max_size>(func_map);
-
-    func_map.at(color_number)(config_manager, args);
-
     logger.info("#");
     logger.info("# Exiting mainMethod()");
     logger.info("#");
