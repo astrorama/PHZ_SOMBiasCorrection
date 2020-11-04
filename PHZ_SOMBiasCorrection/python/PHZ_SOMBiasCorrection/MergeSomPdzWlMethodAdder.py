@@ -19,8 +19,11 @@ def defineSpecificProgramOptions():
     parser.add_argument('--input_fits_file', type=str, 
                          help='The .fits file containing the data')   
 
-    parser.add_argument('--weight_method_name', type=str, default="DEFAULT",
+    parser.add_argument('--weight_method_name', type=str, default="",
                          help='The name of the method used to compute the weight')
+
+    parser.add_argument('--file_list_with_weight_method', type=str, default="",
+                         help='The file containing a json list of file which have the weight method as a header keyword')
     
     parser.add_argument('--output_file', type=str, 
                          help='The output .fits file with the WLMETHOD added')
@@ -40,9 +43,21 @@ def mainMethod(args):# Read and check input
     
     input_cat.write(output_cat, format='fits') 
     
+    
+    
+    logger.info('# read the WLMETHODE')
+    wl_methode = args.weight_method_name
+    if len(wl_methode)==0:
+           # Get the list of the input 
+           with open(args.file_list_with_weight_method) as f:
+                weight_file = json.load(f)[0]
+                hdulist_weight = fits.open(weight_file)
+                wl_methode = hdulist[1].header['WLMETHOD']
+    
+    
     # Add the header keyword
     hdulist = fits.open(output_cat)
-    hdulist[1].header['WLMETHOD'] = args.weight_method_name
+    hdulist[1].header['WLMETHOD'] = wl_methode
     hdulist.writeto(output_cat, overwrite=True)
     
     
