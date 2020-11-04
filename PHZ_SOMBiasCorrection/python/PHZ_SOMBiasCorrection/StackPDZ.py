@@ -107,7 +107,7 @@ def createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_col
         pdzs.append(res[index,:])
     t = Table()
     t[out_cell_id_column] = cell_id
-    t[out_cell_id_column] = t[out_cell_id_column].astype(int)
+    t[out_cell_id_column] = t[out_cell_id_column].astype(np.dtype('int32'))
     t[out_pdf_column] = pdzs
     return t
     
