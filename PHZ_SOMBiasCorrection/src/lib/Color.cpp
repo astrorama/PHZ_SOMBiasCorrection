@@ -24,7 +24,7 @@ namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
 
-ColorErrorPair::ColorErrorPair(double color, double error):color{color},error{error}{}
+ColorErrorPair::ColorErrorPair(double set_color, double set_error):color{set_color},error{set_error}{}
 
 Color::ColorConstIterator::ColorConstIterator(
                         const std::vector<string>::const_iterator& names_iter,

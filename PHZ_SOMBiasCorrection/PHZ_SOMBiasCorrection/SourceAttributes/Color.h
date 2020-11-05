@@ -35,7 +35,7 @@ namespace PHZ_SOMBiasCorrection {
 struct ColorErrorPair {
   double color;
   double error;
-  ColorErrorPair(double color, double error);
+  ColorErrorPair(double set_color, double set_error);
   ColorErrorPair(const ColorErrorPair&) = default;
 };
 
