@@ -7,6 +7,7 @@ from astropy.io import fits
 from astropy.table import Table
 from astropy.table import Column
 import numpy as np
+import json
 
 logger = log.getLogger('MergeSomPdzWlMethodAdder')
 
@@ -34,9 +35,9 @@ def defineSpecificProgramOptions():
     
 def mainMethod(args):# Read and check input
     
-    input_cat = _inputFilePath(args)
+    input_cat = args.input_fits_file
   
-    output_cat = _outputFilePath(args)
+    output_cat = args.output_file
     
     logger.info('# Reading the catalog : {}'.format(input_cat))
     input_cat = Table.read(input_cat)
@@ -52,7 +53,7 @@ def mainMethod(args):# Read and check input
            with open(args.file_list_with_weight_method) as f:
                 weight_file = json.load(f)[0]
                 hdulist_weight = fits.open(weight_file)
-                wl_methode = hdulist[1].header['WLMETHOD']
+                wl_methode = hdulist_weight[1].header['WLMETHOD']
     
     
     # Add the header keyword
