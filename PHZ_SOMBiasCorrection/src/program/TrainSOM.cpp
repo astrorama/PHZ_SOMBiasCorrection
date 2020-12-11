@@ -36,6 +36,7 @@
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/ArchiveFormat.h"
 
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "SOM/SOM.h"
@@ -44,7 +45,6 @@
 #include "SOM/LearningRestraintFunc.h"
 #include "SOM/SamplingPolicy.h"
 #include "SOM/SOMTrainer.h"
-#include "SOM/serialize.h"
 
 #include "SourceCatalog/Catalog.h"
 
@@ -89,8 +89,7 @@ void trainSom(Euclid::Configuration::ConfigManager& config_manager, std::map<std
 
   auto output_som_file = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getOutputFileName();
   logger.info("Saving SOM to file :" + output_som_file);
-  std::ofstream output(output_som_file, std::ios::binary);
-  Euclid::SOM::somBinaryExport(output, som);
+  Euclid::PHZ_SOMBiasCorrection::somExport(output_som_file, som);
 }
 
 template <int N>
