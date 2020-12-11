@@ -57,6 +57,7 @@
 #include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
 #include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
+#include "PHZ_SOMBiasCorrection/ArchiveFormat.h"
 
 #include "Table/TableReader.h"
 #include "Table/AsciiReader.h"
@@ -104,9 +105,9 @@ static constexpr int max_size = 30;
 template <int ND>
 void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
+    auto format = Euclid::PHZ_SOMBiasCorrection::guessSOMFormat(input_som);
     logger.info("Reading the SOM from :" + input_som);
-    std::ifstream bin_file_stream( input_som, std::ios::binary );
-    auto som = Euclid::SOM::somBinaryImport<ND>(bin_file_stream);
+    auto som = Euclid::PHZ_SOMBiasCorrection::somImport<ND>(input_som);
 
     logger.info("Reading the input catalog");
     auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();

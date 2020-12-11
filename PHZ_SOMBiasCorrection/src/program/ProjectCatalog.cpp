@@ -33,8 +33,7 @@
 #include "Configuration/ConfigManager.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ProjectCatalogConfig.h"
-
-
+#include "PHZ_SOMBiasCorrection/ArchiveFormat.h"
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "PHZ_SOMBiasCorrection/SourcesCellPersistance.h"
 
@@ -97,7 +96,7 @@ void project(Euclid::Configuration::ConfigManager& config_manager,
   logger.info("Reading the SOM from :" + input_som);
   std::ifstream bin_file_stream(input_som, std::ios::binary);
   logger.info("Opening the file");
-  auto som = Euclid::SOM::somBinaryImport<ND>(bin_file_stream);
+  auto som = Euclid::PHZ_SOMBiasCorrection::somImport<ND>(input_som);
 
   logger.info("Computing to which cell the sources belong to:");
   std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
