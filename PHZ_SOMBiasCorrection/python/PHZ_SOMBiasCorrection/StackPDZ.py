@@ -7,6 +7,7 @@ from astropy.io import fits
 from astropy.table import Table
 from astropy.table import Column
 import numpy as np
+import math
 
 logger = log.getLogger('StackPDZ')
 
@@ -94,6 +95,8 @@ def stackPdz(som_dim_1, som_dim_2, pdz_size, input_cat, cell_id_column, weight_c
     for i in range(len(input_cat)):
         cellId = input_cat[cell_id_column][i]
         weight = input_cat[weight_column][i]
+        if (not math.isfinite(weight)) or weight<0:
+            weight = 0
         pdz = input_cat[pdf_column][i]
         index = getIndexFromCellId(cellId, som_dim_2)
         res[index] = add_pdz(res[index], 1.0, pdz, weight)

@@ -128,6 +128,27 @@ class TestStackPDZ(object):
         assert np.sum(res[1,0]) == 1
         assert np.sum(res[2,0]) == 1
         assert np.sum(res[34,0]) == 1
+        
+        
+    def test_stackPdzWeight(self):
+        number_sources = 5
+        object_id = range(number_sources)
+        cell_attribution = 0
+        weight = np.array([0.,0.,0.,-1,float('nan')])
+        pdfs = np.zeros([number_sources,20])
+        for i in range(number_sources):
+            pdfs[i][0] = 1
+        
+        t_test = Table()
+        t_test["OBJECT_ID"] = object_id
+        t_test["CellId"] = cell_attribution
+        t_test["pdz"] = pdfs
+        t_test["weight"] = weight
+        
+        res = StackPDZ.stackPdz(5, 7, 20, t_test, "CellId", "weight", "pdz")
+        
+        assert np.sum(res[:,1:]) == 0
+        assert np.sum(res[:,0]) == 0
     
     def test_createOutputTable(self):
         res = np.zeros([35,11])
