@@ -98,8 +98,9 @@ def stackPdz(som_dim_1, som_dim_2, pdz_size, input_cat, cell_id_column, weight_c
         if (not math.isfinite(weight)) or weight<0:
             weight = 0
         pdz = input_cat[pdf_column][i]
-        index = getIndexFromCellId(cellId, som_dim_2)
-        res[index] = add_pdz(res[index], 1.0, pdz, weight)
+        if (math.isfinite(np.sum(pdz))):
+            index = getIndexFromCellId(cellId, som_dim_2)
+            res[index] = add_pdz(res[index], 1.0, pdz, weight)
     return res
     
 def createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_column):
