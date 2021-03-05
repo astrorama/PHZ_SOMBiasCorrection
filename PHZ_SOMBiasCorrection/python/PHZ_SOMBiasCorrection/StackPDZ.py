@@ -145,11 +145,6 @@ def mainMethod(args):# Read and check input
     
     logger.info('# Writing the catalog : {}'.format(output_cat))
     t = createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_column)
-    
+    t.meta['WLMETHOD'] = args.weight_method_name
     t.write(output_cat, format='fits') 
-    # Add the header keyword
-    hdulist = fits.open(output_cat)
-    hdulist[1].header['WLMETHOD'] = args.weight_method_name
-    hdulist.writeto(output_cat, overwrite=True)
-    
-    
+
