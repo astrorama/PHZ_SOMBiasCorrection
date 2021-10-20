@@ -135,7 +135,8 @@ void specZGridFitsExport(const std::string& filename, const SOM::SOMProjector::P
 
   // build the columns list
   std::vector<Euclid::Table::ColumnInfo::info_type> info_list{Euclid::Table::ColumnInfo::info_type("BIAS_ID", typeid(int)),
-                                                              Euclid::Table::ColumnInfo::info_type("SPEC_Z", typeid(double))};
+                                                              Euclid::Table::ColumnInfo::info_type("SPEC_Z", typeid(double)),
+                                                              Euclid::Table::ColumnInfo::info_type("OBJECT_NUMBER", typeid(int))};
 
   std::shared_ptr<Euclid::Table::ColumnInfo> column_info{new Euclid::Table::ColumnInfo{info_list}};
 
@@ -149,7 +150,7 @@ void specZGridFitsExport(const std::string& filename, const SOM::SOMProjector::P
     if (pair.second > 0) {
       mean_z = pair.first / pair.second;
     }
-    std::vector<Euclid::Table::Row::cell_type> values{int(id), double(mean_z)};
+    std::vector<Euclid::Table::Row::cell_type> values{int(id), double(mean_z), int(pair.second)};
     Euclid::Table::Row                         row{values, column_info};
     row_list.push_back(row);
   }
