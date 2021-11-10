@@ -16,6 +16,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
+#include <vector>
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
 #include "AlexandriaKernel/memory_tools.h"  // make_unique
 #include "ElementsKernel/Logging.h"
@@ -101,8 +102,10 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
   ++x;
   ++y;
 
-  std::size_t pdf_size = boost::get<std::vector<double>>((*table.begin())["CO_ADDED_PDZ"]).size();
+  logger_ser.info()<<"Size of the SOM: " << x << " x " << y;
+  std::size_t pdf_size =  boost::get<std::vector<double>>((*table.begin())["CO_ADDED_PDZ"]).size();
 
+  logger_ser.info()<<"PDF size: " << pdf_size;
   // Copy the data in a SOM object
   SOM::SOMProjector::ProjectGrid<std::vector<double>> result{SOM::ImplTools::indexAxis("X", x), SOM::ImplTools::indexAxis("Y", y)};
 
@@ -116,7 +119,7 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
     auto  coo     = splitBiasId(bias_id);
     auto& w_arr   = result(coo.first, coo.second);
     for (std::size_t w_i = 0; w_i < pdf_size; ++w_i) {
-      w_arr[w_i] = boost::get<std::vector<double>>(row["CO_ADDED_PDZ"])[w_i];
+      w_arr[w_i] =  boost::get<std::vector<double>>(row["CO_ADDED_PDZ"])[w_i];
     }
   }
 
