@@ -94,7 +94,6 @@ void project(Euclid::Configuration::ConfigManager& config_manager,
 
   auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getInputSOMFileName();
   logger.info("Reading the SOM from :" + input_som);
-  std::ifstream bin_file_stream(input_som, std::ios::binary);
   logger.info("Opening the file");
   auto som = Euclid::PHZ_SOMBiasCorrection::somImport<ND>(input_som);
 
