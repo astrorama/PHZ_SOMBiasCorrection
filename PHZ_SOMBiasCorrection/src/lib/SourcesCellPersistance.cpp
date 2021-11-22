@@ -72,8 +72,14 @@ namespace PHZ_SOMBiasCorrection {
    }
 
    // write the data
-   Table::Table out_table {row_list};
-   writer->addData(out_table);
+   if (row_list.empty()){
+	   Table::Table out_table {column_info};
+	   writer->addData(out_table);
+
+   } else {
+	   Table::Table out_table {row_list};
+	   writer->addData(out_table);
+   }
 }
 
 } // PHZ_SOMBiasCorrection namespace
