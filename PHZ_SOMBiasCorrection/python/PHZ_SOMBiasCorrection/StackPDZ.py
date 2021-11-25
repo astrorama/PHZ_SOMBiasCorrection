@@ -146,7 +146,8 @@ def mainMethod(args):# Read and check input
     logger.info('# Writing the catalog : {}'.format(output_cat))
     t = createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_column)
     t.meta['WLMETHOD'] = args.weight_method_name
-     if os.path.exists(output_cat):
+    
+    if os.path.exists(output_cat):
         os.remove(output_cat)
     t.write(output_cat, format='fits') 
 
