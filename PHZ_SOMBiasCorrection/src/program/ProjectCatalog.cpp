@@ -77,12 +77,15 @@ static long config_manager_id = Euclid::Configuration::getUniqueManagerId();
 
 static constexpr int min_size = 3;
 static constexpr int max_size = 30;
+static constexpr std::size_t chunk_size = 100000;
 
 void project(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>& /*args*/) {
   size_t color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
 
   logger.info("Reading the input catalog");
-  auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
+  auto& catalog_config    = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>();
+  auto  table_reader      = catalog_config.getTableReader();
+  auto  catalog_converter = catalog_config.getTableToCatalogConverter();
 
   auto input_som = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ProjectCatalogConfig>().getInputSOMFileName();
   logger.info("Reading the SOM from :" + input_som);
@@ -99,10 +102,20 @@ void project(Euclid::Configuration::ConfigManager& config_manager, std::map<std:
   auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor();
   auto source_error_functor  = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor();
 
-  for (auto& source : catalog) {
-    auto bmu_result = som.findBMU(source, source_weight_functor, source_error_functor);
-    cell_atribution.push_back(std::make_pair(std::get<0>(bmu_result), std::get<1>(bmu_result)));
-    source_ids.push_back(source.getId());
+  std::size_t total = table_reader->rowsLeft(), done = 0;
+  cell_atribution.reserve(total);
+  source_ids.reserve(total);
+
+  while (table_reader->hasMoreRows()) {
+    auto read_next = std::min(chunk_size, table_reader->rowsLeft());
+    auto catalog = catalog_converter(table_reader->read(read_next));
+    for (auto& source : catalog) {
+      auto bmu_result = som.findBMU(source, source_weight_functor, source_error_functor);
+      cell_atribution.emplace_back(std::make_pair(std::get<0>(bmu_result), std::get<1>(bmu_result)));
+      source_ids.emplace_back(source.getId());
+    }
+    done += read_next;
+    logger.info() << "Done " << done << " / " << total;
   }
 
   auto output_cell_som =
