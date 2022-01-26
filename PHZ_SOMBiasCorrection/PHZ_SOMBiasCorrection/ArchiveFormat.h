@@ -70,20 +70,19 @@ void somExport(const std::string& path, const TSOM& som) {
 /**
  * Import helper
  */
-template<int ND>
-SOM::SOM<ND> somImport(const std::string& path) {
+SOM::SOM<> somImport(const std::string& path) {
   SOMFormat fmt = guessSOMFormat(path);
 
   if (fmt == SOMFormat::BINARY) {
     std::ifstream input(path, std::ios::binary);
-    return Euclid::SOM::somImport<boost::archive::binary_iarchive, ND>(input);
+    return Euclid::SOM::somImport<boost::archive::binary_iarchive>(input);
   }
   else if (fmt == SOMFormat::TEXT) {
     std::ifstream input(path);
-    return Euclid::SOM::somImport<boost::archive::text_iarchive, ND>(input);
+    return Euclid::SOM::somImport<boost::archive::text_iarchive>(input);
   }
   else if (fmt == SOMFormat::FITS) {
-    return Euclid::SOM::somFitsImport<ND>(path);
+    return Euclid::SOM::somFitsImport(path);
   }
   throw Elements::Exception() << "Unknown format for SOM serialization";
 }

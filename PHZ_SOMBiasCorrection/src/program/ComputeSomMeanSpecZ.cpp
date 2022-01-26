@@ -102,20 +102,23 @@ static constexpr int max_size = 30;
  *   - compute the mean specZ per cell
  *   - output the results
  */
-template <int ND>
 void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
+    size_t color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
-    auto format = Euclid::PHZ_SOMBiasCorrection::guessSOMFormat(input_som);
     logger.info("Reading the SOM from :" + input_som);
-    auto som = Euclid::PHZ_SOMBiasCorrection::somImport<ND>(input_som);
+    auto som = Euclid::PHZ_SOMBiasCorrection::somImport(input_som);
+    if (som.getDimensions() != color_number) {
+      throw Elements::Exception() << "The number of colors " << color_number << " is not compatible with the SOM dimension "
+                                  << som.getDimensions();
+    }
 
     logger.info("Reading the input catalog");
     auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
 
     logger.info("Computing to which cell the sources belong to:");
     std::vector<std::pair<unsigned int, unsigned int>> cell_atribution;
-    auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor<std::array<double, ND>>();
-    auto source_error_functor = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor<std::array<double, ND>>();
+    auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor();
+    auto source_error_functor = Euclid::PHZ_SOMBiasCorrection::SourceErrorFunctor();
     std::vector<Euclid::SourceCatalog::Source::id_type> source_ids;
     for (auto& source : catalog){
       auto bmu_result = som.findBMU(source,
@@ -141,16 +144,6 @@ void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std:
 
 }
 
-template <int N>
-void populateMap(std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>>& map) {
-  map[N] = compute<N>;
-  populateMap<N-1>(map);
-}
-
-template<>
-void populateMap<min_size>(std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>>&) {}
-
-
 class ComputeSomMeanSpecZ : public Elements::Program {
 
 public:
@@ -172,9 +165,7 @@ public:
                                   << min_size <<";"<< max_size << ")";
     }
 
-    std::map<int, std::function<void(Euclid::Configuration::ConfigManager&, std::map<std::string, variable_value>&)>> func_map {};
-    populateMap<max_size>(func_map);
-    func_map.at(color_number)(config_manager, args);
+    compute(config_manager, args);
 
     logger.info("#");
     logger.info("# Exiting mainMethod()");

@@ -85,9 +85,6 @@ public:
   }
 
   Elements::ExitCode mainMethod(std::map<std::string, variable_value>& args) override {
-
-    Elements::Logging logger = Elements::Logging::getLogger("MergeSomPdz");
-
     logger.info("#");
     logger.info("# Entering mainMethod()");
     logger.info("#");
