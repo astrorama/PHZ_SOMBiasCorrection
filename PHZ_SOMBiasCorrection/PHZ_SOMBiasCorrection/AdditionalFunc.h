@@ -46,13 +46,10 @@ Euclid::SOM::LearningRestraintFunc::Signature powerDecay(double initial_rate);
 /*
  * copy the weight as an array
  */
-template <typename RA>
 class WeightFunctor {
 public:
-  RA operator()(const std::vector<double>& vt) {
-    RA return_array;
-    std::copy_n(vt.begin(), vt.size(), return_array.begin());
-    return return_array;
+  std::vector<double> operator()(const std::vector<double>& vt) {
+    return vt;
   }
 };
 
@@ -60,11 +57,10 @@ public:
  * Copy the source color in an array
  *  @param src the reference to the source object
  */
-template <typename RA>
 class SourceWeightFunctor {
 public:
-  RA operator()(const SourceCatalog::Source& src) {
-    RA return_array;
+  std::vector<double> operator()(const SourceCatalog::Source& src) {
+    std::vector<double> return_array(src.getAttribute<Color>()->size());
 
     int i = 0;
     for (auto color_iter = src.getAttribute<Color>()->begin(); color_iter != src.getAttribute<Color>()->end(); ++color_iter) {
@@ -80,11 +76,10 @@ public:
  *  Copy the source color error in an array
  *  @param src the reference to the source object
  */
-template <typename RA>
 class SourceErrorFunctor {
 public:
-  RA operator()(const SourceCatalog::Source& src) {
-    RA return_array;
+  std::vector<double> operator()(const SourceCatalog::Source& src) {
+    std::vector<double> return_array(src.getAttribute<Color>()->size());
 
     int i = 0;
     for (auto color_iter = src.getAttribute<Color>()->begin(); color_iter != src.getAttribute<Color>()->end(); ++color_iter) {

@@ -123,7 +123,7 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std:
     }
   }
 
-  return std::move(result);
+  return result;
 }
 
 void specZGridFitsExport(const std::string& filename, const SOM::SOMProjector::ProjectGrid<std::pair<double, double>>& grid) {
