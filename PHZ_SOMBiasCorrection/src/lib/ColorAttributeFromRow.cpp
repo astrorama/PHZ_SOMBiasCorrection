@@ -60,7 +60,7 @@ ColorAttributeFromRow::ColorAttributeFromRow(
     int error_1_index = -1;
     if (color_map.second.first.second != missing_error_key) {
         error_column_index_ptr = column_info_ptr->find(color_map.second.first.second);
-        if (flux_column_index_ptr == nullptr) {
+        if (error_column_index_ptr == nullptr) {
                 throw Elements::Exception() << "Column info does not have the error column "
                                             << color_map.second.first.second;
         }
