@@ -39,7 +39,7 @@ static Elements::Logging logger = Elements::Logging::getLogger("ColorCatalogConf
 static const std::string COLOR_DEFINITION {"color-definition"};
 static const std::string DEFAULT_ERROR {"default-error"};
 
-ColorCatalogConfig::ColorCatalogConfig(long manager_id) : Configuration(manager_id) {
+ColorCatalogConfig::ColorCatalogConfig(long manager_id) : Configuration(manager_id), m_color_number(0) {
   declareDependency<Euclid::Configuration::CatalogConfig>();
 }
 
