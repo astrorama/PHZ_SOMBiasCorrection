@@ -143,7 +143,12 @@ public:
                                   << min_size << ";" << max_size << ")";
     }
 
-    project(config_manager, args);
+    try {
+      project(config_manager, args);
+    } catch (const CCfits::FitsException& e) {
+      logger.error() << e.message();
+      return Elements::ExitCode::NOT_OK;
+    }
 
     logger.info("#");
     logger.info("# Exiting mainMethod()");
