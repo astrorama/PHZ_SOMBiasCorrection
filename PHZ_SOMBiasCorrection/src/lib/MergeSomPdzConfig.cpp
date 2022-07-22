@@ -16,17 +16,17 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#include <boost/algorithm/string.hpp>
-#include <map>
-#include <string>
-#include <vector>
-#include <string>
-#include <fstream>
-#include <sstream>
-#include <streambuf>
-#include "ElementsKernel/Logging.h"
 #include "PHZ_SOMBiasCorrection/MergeSomPdzConfig.h"
 
+#include <boost/algorithm/string.hpp>
+#include <fstream>
+#include <map>
+#include <sstream>
+#include <streambuf>
+#include <string>
+#include <vector>
+
+#include "ElementsKernel/Logging.h"
 
 namespace po = boost::program_options;
 namespace fs = boost::filesystem;
@@ -34,25 +34,28 @@ namespace fs = boost::filesystem;
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
-static Elements::Logging logger = Elements::Logging::getLogger("MergeSomPdzConfig");
+static Elements::Logging logger =
+    Elements::Logging::getLogger("MergeSomPdzConfig");
 
+static const std::string INPUT_SOM_PDZ_FILE_LIST{"input-som-pdz-file-list"};
+static const std::string OUTPUT_SOM_PDZ{"output-som-pdz"};
 
-static const std::string INPUT_SOM_PDZ_FILE_LIST {"input-som-pdz-file-list"};
-static const std::string OUTPUT_SOM_PDZ {"output-som-pdz"};
+MergeSomPdzConfig::MergeSomPdzConfig(long manager_id)
+    : Configuration(manager_id) {}
 
-MergeSomPdzConfig::MergeSomPdzConfig(long manager_id) : Configuration(manager_id) {}
-
-auto MergeSomPdzConfig::getProgramOptions() -> std::map<std::string, OptionDescriptionList> {
-  return {{"Merge SOM PDZ options", {
-      {INPUT_SOM_PDZ_FILE_LIST.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
-          "Json file containing the list of input .FITS file to be stacked in the format [\"file_1\",\"file_2\", ...]"},
-      {OUTPUT_SOM_PDZ.c_str(), po::value<std::string>()->default_value(std::string{}, ""),
-          "Output co-added PDZ for each cell (fits file)"}
-    }}};
+auto MergeSomPdzConfig::getProgramOptions()
+    -> std::map<std::string, OptionDescriptionList> {
+  return {{"Merge SOM PDZ options",
+           {{INPUT_SOM_PDZ_FILE_LIST.c_str(),
+             po::value<std::string>()->default_value(std::string{}, ""),
+             "Json file containing the list of input .FITS file to be stacked "
+             "in the format [\"file_1\",\"file_2\", ...]"},
+            {OUTPUT_SOM_PDZ.c_str(),
+             po::value<std::string>()->default_value(std::string{}, ""),
+             "Output co-added PDZ for each cell (fits file)"}}}};
 }
 
-
-std::vector<std::string> MergeSomPdzConfig::readJson(std::string json_path){
+std::vector<std::string> MergeSomPdzConfig::readJson(std::string json_path) {
   std::ifstream t(json_path);
   std::stringstream buffer;
   buffer << t.rdbuf();
@@ -60,62 +63,58 @@ std::vector<std::string> MergeSomPdzConfig::readJson(std::string json_path){
   std::vector<std::string> elems;
   while (std::getline(buffer, item, ',')) {
     auto start = item.find("\"");
-    auto end = item.find("\"", start+1);
-    elems.push_back(std::move(item.substr(start+1,end-1-start)));
+    auto end = item.find("\"", start + 1);
+    elems.push_back(std::move(item.substr(start + 1, end - 1 - start)));
   }
 
   return elems;
 }
 
-
 void MergeSomPdzConfig::initialize(const UserValues& args) {
   std::string input_json_file = "";
-  if ( args.find(INPUT_SOM_PDZ_FILE_LIST) != args.end() ) {
+  if (args.find(INPUT_SOM_PDZ_FILE_LIST) != args.end()) {
     input_json_file = args.at(INPUT_SOM_PDZ_FILE_LIST).as<std::string>();
   }
-  if (input_json_file.size()==0){
-    throw Elements::Exception() << "missing value for argument "<<INPUT_SOM_PDZ_FILE_LIST;
+  if (input_json_file.size() == 0) {
+    throw Elements::Exception()
+        << "missing value for argument " << INPUT_SOM_PDZ_FILE_LIST;
   }
 
   // Open json file
   auto raw_list = readJson(input_json_file);
 
   // check total number>=2
-  if (raw_list.size()<2){
-       throw Elements::Exception() << "The input list do not contains enough files ";
+  if (raw_list.size() < 1) {
+    throw Elements::Exception()
+        << "The input list do not contains enough files ";
   }
   m_input_files = raw_list;
 
-  if ( args.find(OUTPUT_SOM_PDZ) != args.end() ) {
+  if (args.find(OUTPUT_SOM_PDZ) != args.end()) {
     m_output_file = args.at(OUTPUT_SOM_PDZ).as<std::string>();
   }
 
-  if (m_output_file.size()==0){
-     throw Elements::Exception() << "missing value for argument "<<OUTPUT_SOM_PDZ;
+  if (m_output_file.size() == 0) {
+    throw Elements::Exception()
+        << "missing value for argument " << OUTPUT_SOM_PDZ;
   }
 }
 
-
-
-
-std::vector<std::string> MergeSomPdzConfig::getInputSOMPDZfiles() const{
+std::vector<std::string> MergeSomPdzConfig::getInputSOMPDZfiles() const {
   if (getCurrentState() < State::INITIALIZED) {
-      throw Elements::Exception() << "getInputSOMPDZfiles() call to uninitialized MergeSomPdzConfig";
+    throw Elements::Exception()
+        << "getInputSOMPDZfiles() call to uninitialized MergeSomPdzConfig";
   }
   return m_input_files;
 }
 
-
-
-std::string MergeSomPdzConfig::getOutputSOMPDZName() const{
+std::string MergeSomPdzConfig::getOutputSOMPDZName() const {
   if (getCurrentState() < State::INITIALIZED) {
-      throw Elements::Exception() << "getOutputSOMPDZName() call to uninitialized MergeSomPdzConfig";
+    throw Elements::Exception()
+        << "getOutputSOMPDZName() call to uninitialized MergeSomPdzConfig";
   }
   return m_output_file;
 }
 
-} // Configuration namespace
-} // Euclid namespace
-
-
-
+}  // namespace PHZ_SOMBiasCorrection
+}  // namespace Euclid
