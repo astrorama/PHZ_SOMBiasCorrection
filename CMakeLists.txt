@@ -13,4 +13,3 @@ find_package(ElementsProject)
 #===============================================================================
 
 elements_project(PHZ_SOMBiasCorrection 0.16 USE Alexandria 2.26.0)
-
