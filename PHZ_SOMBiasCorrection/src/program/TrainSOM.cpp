@@ -40,15 +40,10 @@
 
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "SOM/InitFunc.h"
-#include "SOM/LearningRestraintFunc.h"
 #include "SOM/NeighborhoodFunc.h"
 #include "SOM/SOM.h"
 #include "SOM/SOMTrainer.h"
 #include "SOM/SamplingPolicy.h"
-
-#include "SourceCatalog/Catalog.h"
-
-#include <utility>
 
 namespace po = boost::program_options;
 
@@ -63,26 +58,23 @@ static constexpr int min_size = 3;
 static constexpr int max_size = 30;
 
 void trainSom(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
+  using namespace Euclid::SOM;
+
   size_t color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
 
   auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
 
   logger.info("Creating the SOM");
-  auto x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
-  auto y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
-  Euclid::SOM::SOM<> som {color_number, x_grid_side, y_grid_side, Euclid::SOM::InitFunc::uniformRandom(0, 1)};
+  auto  x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
+  auto  y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
+  SOM<> som{color_number, x_grid_side, y_grid_side, InitFunc::uniformRandom(0, 1)};
 
   logger.info("Training the map");
   auto nb_iteration = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getIterationNumber();
-  Euclid::SOM::SOMTrainer trainer{Euclid::SOM::NeighborhoodFunc::kohonen(x_grid_side, y_grid_side,3),
-                                  Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
-  auto source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor();
-  trainer.train(som,
-               nb_iteration,
-               catalog.begin(),
-               catalog.end(),
-               source_weight_functor,
-               Euclid::SOM::SamplingPolicy::bootstrapFactory(catalog.begin()));
+  SOMTrainer<NeighborhoodFunc::Kohonen> trainer{{x_grid_side, y_grid_side, 3}, Euclid::PHZ_SOMBiasCorrection::powerDecay(0.5)};
+  auto                                  source_weight_functor = Euclid::PHZ_SOMBiasCorrection::SourceWeightFunctor();
+  trainer.train(som, nb_iteration, catalog.begin(), catalog.end(), source_weight_functor,
+                SamplingPolicy::bootstrapFactory(catalog.begin(), catalog.end()));
 
   auto output_som_file = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getOutputFileName();
   logger.info("Saving SOM to file :" + output_som_file);
