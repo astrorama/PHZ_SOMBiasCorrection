@@ -25,13 +25,13 @@
 #ifndef _PHZ_SOM_BIAS_CORRECTION_SOURCESCELLPERSISTANCE_H
 #define _PHZ_SOM_BIAS_CORRECTION_SOURCESCELLPERSISTANCE_H
 
-#include <vector>
 #include <string>
 #include <utility>
+#include <vector>
+
 #include "SourceCatalog/Source.h"
 
-
-namespace Euclid{
+namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
 /**
@@ -40,24 +40,21 @@ namespace PHZ_SOMBiasCorrection {
  *
  */
 class SourcesCellPersistance {
-
-public:
-
+ public:
   /**
    * @brief Destructor
    */
   virtual ~SourcesCellPersistance() = default;
 
-  
-  static void WriteToFile(const std::vector<SourceCatalog::Source::id_type>& sources_id,
-                          const std::vector<std::pair<unsigned int, unsigned int>>& sources_cell, 
-                          std::string path);
+  static void WriteToFile(
+      const std::vector<SourceCatalog::Source::id_type>& sources_id,
+      const std::vector<std::pair<unsigned int, unsigned int>>& sources_cell,
+      const std::vector<double>& sources_dist, std::string path);
 
-private:
-
+ private:
 }; /* End of SourcesCellPersistance class */
 
 } /* namespace PHZ_SOMBiasCorrection */
-}
+}  // namespace Euclid
 
 #endif
