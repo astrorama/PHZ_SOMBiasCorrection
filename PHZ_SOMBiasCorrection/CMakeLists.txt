@@ -108,7 +108,14 @@ elements_add_unit_test(SOMTrainingConfig_test tests/src/SOMTrainingConfig_test.c
                      
 elements_add_unit_test(SpecZCatalogConfig_test tests/src/SpecZCatalogConfig_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
-                     TYPE Boost)           
+                     TYPE Boost)   
+elements_add_unit_test(ArchiveFormat_test tests/src/ArchiveFormat_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)   
+elements_add_unit_test(ConvertFormatConfig_test tests/src/ConvertFormatConfig_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)   
+                          
 
 
 
