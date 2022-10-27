@@ -112,10 +112,10 @@ BOOST_FIXTURE_TEST_CASE(init_test, ConfigManager_fixture) {
   options_map["source-id-column-name"].value() = boost::any(id_column);
   // When
 
-  unsigned int x    = 10;
-  unsigned int y    = 10;
-  unsigned int iter = 10;
-  std::string  out{"out.txt"};
+  int         x    = 10;
+  int         y    = 10;
+  int         iter = 10;
+  std::string out{"out.txt"};
 
   options_map["output-trained-SOM"].value()    = boost::any(out);
   options_map["som-grid-size-x"].value()       = boost::any(x);
@@ -125,9 +125,9 @@ BOOST_FIXTURE_TEST_CASE(init_test, ConfigManager_fixture) {
 
   BOOST_CHECK_NO_THROW(config_manager.initialize(options_map));
 
-  BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getXDim() == x);
-  BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getYDim() == y);
-  BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getIterationNumber() == iter);
+  BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getXDim() == unsigned(x));
+  BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getYDim() == unsigned(y));
+  BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getIterationNumber() == unsigned(iter));
   BOOST_CHECK(config_manager.getConfiguration<SOMTrainingConfig>().getOutputFileName() == out);
 }
 
