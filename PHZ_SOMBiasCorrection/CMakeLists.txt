@@ -82,6 +82,10 @@ elements_add_unit_test(PHZ_SOMBiasCorrection_Color tests/src/Color_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
                      
+elements_add_unit_test(PHZ_SOMBiasCorrection_Color tests/src/FluxRatio_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)
+                                
 elements_add_unit_test(AdditionalFunction_test tests/src/AdditionalFunction_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)            
