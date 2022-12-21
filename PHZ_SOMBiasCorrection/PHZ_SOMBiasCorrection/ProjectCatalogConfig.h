@@ -57,7 +57,7 @@ public:
 
   /**
    * @brief
-   * Returns the program options defined by the ColorCatalogConfig
+   * Returns the program options defined by the FeatureCatalogConfig
    *
    * @details
    * These options are:

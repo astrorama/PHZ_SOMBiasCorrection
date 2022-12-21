@@ -33,19 +33,18 @@
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
-class  FluxErrorAttributeFromRow : public SourceCatalog::AttributeFromRow {
+class  FluxRatioAttributeFromRow : public SourceCatalog::AttributeFromRow {
 public:
 
-	FluxErrorAttributeFromRow(std::shared_ptr<Euclid::Table::ColumnInfo> column_info_ptr,
+	FluxRatioAttributeFromRow(std::shared_ptr<Euclid::Table::ColumnInfo> column_info_ptr,
       const std::vector<std::pair<std::string,std::pair< std::pair<std::string, std::string>,  std::pair<std::string, std::string>>>>& filter_name_mapping,
       std::string missing_error_key, double default_error_value);
 
-  virtual ~FluxErrorAttributeFromRow();
+  virtual ~FluxRatioAttributeFromRow();
 
   std::unique_ptr<SourceCatalog::Attribute> createAttribute(const Euclid::Table::Row& row) override;
 
 private:
-  double combineError(double err_1, double err_2);
 
   std::pair<double, double> getRatioAndError(double flux_1, double err_1, double flux_2, double err_2);
 

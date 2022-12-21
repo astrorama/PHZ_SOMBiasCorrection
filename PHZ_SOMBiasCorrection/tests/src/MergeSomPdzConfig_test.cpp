@@ -48,7 +48,7 @@ struct ConfigManager_fixture {
 };
 //-----------------------------------------------------------------------------
 
-BOOST_AUTO_TEST_SUITE(ColorCatalogConfig_test)
+BOOST_AUTO_TEST_SUITE(FeatureCatalogConfig_test)
 
 //-----------------------------------------------------------------------------
 

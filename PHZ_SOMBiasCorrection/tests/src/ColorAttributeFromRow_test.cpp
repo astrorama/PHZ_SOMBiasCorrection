@@ -31,7 +31,7 @@
 
 #include "ElementsKernel/Exception.h"
 #include "ElementsKernel/Temporary.h"
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 #include "Table/AsciiWriter.h"
 #include "Table/FitsWriter.h"
 
@@ -179,9 +179,9 @@ BOOST_FIXTURE_TEST_CASE(createAttribute_nominal_test,
   auto attribute_ptr = afr.createAttribute(row);
 
   // Then
-  auto color = dynamic_cast<Color*>(attribute_ptr.get());
+  auto color = dynamic_cast<Feature*>(attribute_ptr.get());
   auto pair = color->find(color_1);
-  BOOST_CHECK_CLOSE(pair->color, -0.1760913, 0.001);  // log10(20/30)
+  BOOST_CHECK_CLOSE(pair->feature, -0.1760913, 0.001);  // log10(20/30)
   BOOST_CHECK_CLOSE(pair->error, 0.0868589, 0.001);   //(2/20+3/30)/log(10)
 }
 
@@ -205,9 +205,9 @@ BOOST_FIXTURE_TEST_CASE(createAttribute_default_error_test,
   auto attribute_ptr = afr.createAttribute(row);
 
   // Then
-  auto color = dynamic_cast<Color*>(attribute_ptr.get());
+  auto color = dynamic_cast<Feature*>(attribute_ptr.get());
   auto pair = color->find(color_1);
-  BOOST_CHECK_CLOSE(pair->color, -0.1760913, 0.001);  // log10(20/30)
+  BOOST_CHECK_CLOSE(pair->feature, -0.1760913, 0.001);  // log10(20/30)
   BOOST_CHECK_CLOSE(pair->error, 0.3619121, 0.001);   //(10/20+10/30)/log(10)
 }
 
@@ -231,9 +231,9 @@ BOOST_FIXTURE_TEST_CASE(createAttribute_negative_flux_test,
   auto attribute_ptr = afr.createAttribute(row);
 
   // Then
-  auto color = dynamic_cast<Color*>(attribute_ptr.get());
+  auto color = dynamic_cast<Feature*>(attribute_ptr.get());
   auto pair = color->find(color_1);
-  BOOST_CHECK_CLOSE(pair->color, -0.30103, 0.001);  // log10(2/4)
+  BOOST_CHECK_CLOSE(pair->feature, -0.30103, 0.001);  // log10(2/4)
   BOOST_CHECK_CLOSE(pair->error, 0.868589, 0.001);  //(2/2+4/4)/log(10)
 }
 

@@ -78,11 +78,7 @@ elements_add_unit_test(PHZ_SOMBiasCorrection_SerializeSOMPdf tests/src/serialize
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
 
-elements_add_unit_test(PHZ_SOMBiasCorrection_Color tests/src/Color_test.cpp
-                     LINK_LIBRARIES PHZ_SOMBiasCorrection
-                     TYPE Boost)
-                     
-elements_add_unit_test(PHZ_SOMBiasCorrection_Color tests/src/FluxRatio_test.cpp
+elements_add_unit_test(PHZ_SOMBiasCorrection_Feature tests/src/Feature_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)
                                 
@@ -90,7 +86,7 @@ elements_add_unit_test(AdditionalFunction_test tests/src/AdditionalFunction_test
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)            
                      
-elements_add_unit_test(ColorCatalogConfig_test tests/src/ColorCatalogConfig_test.cpp
+elements_add_unit_test(FeatureCatalogConfig_test tests/src/FeatureCatalogConfig_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost) 
                       
@@ -121,7 +117,10 @@ elements_add_unit_test(ConvertFormatConfig_test tests/src/ConvertFormatConfig_te
                      TYPE Boost)   
 elements_add_unit_test(ColorAttributeFromRow_test tests/src/ColorAttributeFromRow_test.cpp
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
-                     TYPE Boost)                        
+                     TYPE Boost)    
+elements_add_unit_test(FluxRatioAttributeFromRow_test tests/src/FluxRatioAttributeFromRow_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)                             
                           
 
 

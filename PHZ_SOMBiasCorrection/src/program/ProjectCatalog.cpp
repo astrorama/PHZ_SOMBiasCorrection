@@ -34,9 +34,9 @@
 #include "ElementsKernel/ProgramHeaders.h"
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
 #include "PHZ_SOMBiasCorrection/ArchiveFormat.h"
-#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/FeatureCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ProjectCatalogConfig.h"
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
 #include "PHZ_SOMBiasCorrection/SourcesCellPersistance.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
@@ -77,10 +77,10 @@ static constexpr std::size_t chunk_size = 100000;
 
 void project(Euclid::Configuration::ConfigManager& config_manager,
              std::map<std::string, variable_value>& /*args*/) {
-  size_t color_number =
+  size_t feature_number =
       config_manager
-          .getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>()
-          .getColorNumber();
+          .getConfiguration<Euclid::PHZ_SOMBiasCorrection::FeatureCatalogConfig>()
+          .getFeatureNumber();
 
   logger.info("Reading the input catalog");
   auto& catalog_config =
@@ -96,9 +96,9 @@ void project(Euclid::Configuration::ConfigManager& config_manager,
   logger.info("Reading the SOM from :" + input_som);
   logger.info("Opening the file");
   auto som = Euclid::PHZ_SOMBiasCorrection::somImport(input_som);
-  if (som.getDimensions() != color_number) {
+  if (som.getDimensions() != feature_number) {
     throw Elements::Exception()
-        << "The number of colors " << color_number
+        << "The number of feature " << feature_number
         << " is not compatible with the SOM dimension " << som.getDimensions();
   }
 
@@ -157,14 +157,14 @@ class ProjectCatalog : public Elements::Program {
         Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
 
-    size_t color_number =
+    size_t feature_number =
         config_manager
             .getConfiguration<
-                Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>()
-            .getColorNumber();
-    if (color_number < min_size || color_number > max_size) {
+                Euclid::PHZ_SOMBiasCorrection::FeatureCatalogConfig>()
+            .getFeatureNumber();
+    if (feature_number < min_size || feature_number > max_size) {
       throw Elements::Exception()
-          << "The number of colors (" << color_number
+          << "The number of feature (" << feature_number
           << ") is not compatible with the expected number ([" << min_size
           << ";" << max_size << ")";
     }

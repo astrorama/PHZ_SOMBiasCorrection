@@ -25,7 +25,7 @@
 #ifndef _PHZ_SOM_BIAS_CORRECTION_ADDITIONALFUNC_H
 #define _PHZ_SOM_BIAS_CORRECTION_ADDITIONALFUNC_H
 
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 #include "SOM/LearningRestraintFunc.h"
 #include "SourceCatalog/Source.h"
 #include "SourceCatalog/SourceAttributes/Pdf.h"
@@ -33,9 +33,11 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include "ElementsKernel/Logging.h"
 
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
+static Elements::Logging logger = Elements::Logging::getLogger("AdditionalFunc");
 
 /*
  * Implement a LearningRestraintFunction defined a s a power decay
@@ -54,36 +56,35 @@ public:
 };
 
 /*
- * Copy the source color in an array
+ * Copy the source feature in an array
  *  @param src the reference to the source object
  */
 class SourceWeightFunctor {
 public:
   std::vector<double> operator()(const SourceCatalog::Source& src) {
-    std::vector<double> return_array(src.getAttribute<Color>()->size());
+    std::vector<double> return_array(src.getAttribute<Feature>()->size());
 
     int i = 0;
-    for (auto color_iter = src.getAttribute<Color>()->begin(); color_iter != src.getAttribute<Color>()->end(); ++color_iter) {
-      return_array[i] = (*color_iter).color;
+    for (auto feature_iter = src.getAttribute<Feature>()->begin(); feature_iter != src.getAttribute<Feature>()->end(); ++feature_iter) {
+      return_array[i] = (*feature_iter).feature;
       ++i;
     }
-
     return return_array;
   };
 };
 
 /*
- *  Copy the source color error in an array
+ *  Copy the source feature error in an array
  *  @param src the reference to the source object
  */
 class SourceErrorFunctor {
 public:
   std::vector<double> operator()(const SourceCatalog::Source& src) {
-    std::vector<double> return_array(src.getAttribute<Color>()->size());
+    std::vector<double> return_array(src.getAttribute<Feature>()->size());
 
     int i = 0;
-    for (auto color_iter = src.getAttribute<Color>()->begin(); color_iter != src.getAttribute<Color>()->end(); ++color_iter) {
-      return_array[i] = (*color_iter).error;
+    for (auto feature_iter = src.getAttribute<Feature>()->begin(); feature_iter != src.getAttribute<Feature>()->end(); ++feature_iter) {
+      return_array[i] = (*feature_iter).error;
       ++i;
     }
 

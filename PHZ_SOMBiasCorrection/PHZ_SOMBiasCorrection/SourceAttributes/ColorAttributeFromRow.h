@@ -45,7 +45,6 @@ public:
   std::unique_ptr<SourceCatalog::Attribute> createAttribute(const Euclid::Table::Row& row) override;
 
 private:
-  double combineError(double err_1, double err_2);
 
   std::pair<double, double> getColorAndError(double flux_1, double err_1, double flux_2, double err_2);
 

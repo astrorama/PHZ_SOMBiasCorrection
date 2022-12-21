@@ -24,7 +24,7 @@
 #include "ElementsKernel/Exception.h"
 #include "ElementsKernel/Logging.h"
 #include "ElementsKernel/Real.h"
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 #include "SourceCatalog/PhotometryParsingException.h"
 #include "Table/CastVisitor.h"
 
@@ -93,10 +93,6 @@ ColorAttributeFromRow::ColorAttributeFromRow(
 
 ColorAttributeFromRow::~ColorAttributeFromRow() {}
 
-double ColorAttributeFromRow::combineError(double err_1, double err_2) {
-  return std::sqrt(err_1 * err_1 + err_2 * err_2);
-}
-
 std::pair<double, double> ColorAttributeFromRow::getColorAndError(double flux_1, double err_1, double flux_2,
                                                                   double err_2) {
   if (flux_1 <= 0) {
@@ -114,7 +110,7 @@ std::pair<double, double> ColorAttributeFromRow::getColorAndError(double flux_1,
 }
 
 unique_ptr<SourceCatalog::Attribute> ColorAttributeFromRow::createAttribute(const Euclid::Table::Row& row) {
-  vector<ColorErrorPair> color_vector{};
+  vector<FeatureErrorPair> color_vector{};
 
   for (auto& color_info : m_table_index_map) {
     Euclid::Table::Row::cell_type flux_1_cell = row[color_info.second.first.first];
@@ -152,11 +148,11 @@ unique_ptr<SourceCatalog::Attribute> ColorAttributeFromRow::createAttribute(cons
     }
 
     auto combined = getColorAndError(flux_1, error_1, flux_2, error_2);
-    color_vector.push_back(PHZ_SOMBiasCorrection::ColorErrorPair{combined.first, combined.second});
+    color_vector.push_back(PHZ_SOMBiasCorrection::FeatureErrorPair{combined.first, combined.second});
 
   }  // Eof for
 
-  unique_ptr<SourceCatalog::Attribute> color_ptr{new Color{m_color_name_vector_ptr, color_vector}};
+  unique_ptr<SourceCatalog::Attribute> color_ptr{new Feature{m_color_name_vector_ptr, color_vector}};
 
   return color_ptr;
 }

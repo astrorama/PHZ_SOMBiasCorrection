@@ -23,7 +23,7 @@
 #include "ElementsKernel/Logging.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ComputeSomMeanSpecZConfig.h"
-#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/FeatureCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SpecZCatalogConfig.h"
 
 
@@ -42,7 +42,7 @@ static const std::string OUTPUT_SPEC_Z_NAME {"output-som-spec-z"};
 ComputeSomMeanSpecZConfig::ComputeSomMeanSpecZConfig(long manager_id) : Configuration(manager_id) {
   auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
   manager.registerConfiguration<SpecZCatalogConfig>();
-  manager.registerConfiguration<ColorCatalogConfig>();
+  manager.registerConfiguration<FeatureCatalogConfig>();
   manager.registerDependency<Euclid::Configuration::CatalogConfig, ComputeSomMeanSpecZConfig >();
 }
 

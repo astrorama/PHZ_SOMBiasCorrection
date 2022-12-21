@@ -16,45 +16,45 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 
 using namespace std;
 
 namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
-ColorErrorPair::ColorErrorPair(double set_color, double set_error) : color{set_color}, error{set_error} {}
+FeatureErrorPair::FeatureErrorPair(double set_feature, double set_error) : feature{set_feature}, error{set_error} {}
 
-Color::ColorConstIterator::ColorConstIterator(const std::vector<string>::const_iterator&         names_iter,
-                                              const std::vector<ColorErrorPair>::const_iterator& values_iter)
+Feature::FeatureConstIterator::FeatureConstIterator(const std::vector<string>::const_iterator&         names_iter,
+                                              const std::vector<FeatureErrorPair>::const_iterator& values_iter)
     : m_names_iter{names_iter}, m_values_iter{values_iter} {}
 
-auto Color::ColorConstIterator::operator++() -> const_iterator& {
+auto Feature::FeatureConstIterator::operator++() -> const_iterator& {
   ++m_names_iter;
   ++m_values_iter;
   return *this;
 }
 
-auto Color::ColorConstIterator::operator*() -> reference {
+auto Feature::FeatureConstIterator::operator*() -> reference {
   return *m_values_iter;
 }
 
-bool Color::ColorConstIterator::operator==(const const_iterator& other) const {
+bool Feature::FeatureConstIterator::operator==(const const_iterator& other) const {
   return m_names_iter == other.m_names_iter;
 }
 
-bool Color::ColorConstIterator::operator!=(const const_iterator& other) const {
+bool Feature::FeatureConstIterator::operator!=(const const_iterator& other) const {
   return m_names_iter != other.m_names_iter;
 }
 
-const string& Color::ColorConstIterator::Name() const {
+const string& Feature::FeatureConstIterator::Name() const {
   return *m_names_iter;
 }
 
 //-----------------------------------------------------------------------------
 
-unique_ptr<ColorErrorPair> Color::find(string name) const {
-  unique_ptr<ColorErrorPair> found_ptr{};
+unique_ptr<FeatureErrorPair> Feature::find(string name) const {
+  unique_ptr<FeatureErrorPair> found_ptr{};
   auto                       name_iter  = m_filter_name_vector_ptr->begin();
   auto                       color_iter = m_value_vector.begin();
   while (name_iter != m_filter_name_vector_ptr->end()) {
@@ -65,7 +65,7 @@ unique_ptr<ColorErrorPair> Color::find(string name) const {
     ++color_iter;
   }
   if (name_iter != m_filter_name_vector_ptr->end()) {
-    found_ptr = unique_ptr<ColorErrorPair>{new ColorErrorPair{*color_iter}};
+    found_ptr = unique_ptr<FeatureErrorPair>{new FeatureErrorPair{*color_iter}};
   }
 
   return found_ptr;

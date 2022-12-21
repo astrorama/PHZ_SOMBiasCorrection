@@ -35,7 +35,7 @@
 #include "Configuration/ConfigManager.h"
 #include "Configuration/Utils.h"
 #include "PHZ_SOMBiasCorrection/ArchiveFormat.h"
-#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/FeatureCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
 
 #include "PHZ_SOMBiasCorrection/AdditionalFunc.h"
@@ -60,14 +60,16 @@ static constexpr int max_size = 30;
 void trainSom(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
   using namespace Euclid::SOM;
 
-  size_t color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+  size_t feature_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::FeatureCatalogConfig>().getFeatureNumber();
 
   auto catalog = config_manager.getConfiguration<Euclid::Configuration::CatalogConfig>().readAsCatalog();
+
+  logger.info() << "Catalog read. Contains " << catalog.size() <<" rows";
 
   logger.info("Creating the SOM");
   auto  x_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getXDim();
   auto  y_grid_side = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getYDim();
-  SOM<> som{color_number, x_grid_side, y_grid_side, InitFunc::uniformRandom(0, 1)};
+  SOM<> som{feature_number, x_grid_side, y_grid_side, InitFunc::uniformRandom(0, 1)};
 
   logger.info("Training the map");
   auto nb_iteration = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::SOMTrainingConfig>().getIterationNumber();
@@ -94,10 +96,10 @@ public:
     auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
 
-    size_t color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+    size_t feature_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::FeatureCatalogConfig>().getFeatureNumber();
     try {
-      if (color_number < min_size || color_number > max_size) {
-        throw Elements::Exception() << "The number of colors (" << color_number << ") is not compatible with the expected number (["
+      if (feature_number < min_size || feature_number > max_size) {
+        throw Elements::Exception() << "The number of feature (" << feature_number << ") is not compatible with the expected number (["
                                     << min_size << ";" << max_size << ")";
       }
       trainSom(config_manager, args);

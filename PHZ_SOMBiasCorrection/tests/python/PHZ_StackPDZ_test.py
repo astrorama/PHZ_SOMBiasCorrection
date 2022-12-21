@@ -24,7 +24,7 @@ Author: fdubath
 """
 
 import sys
-import py.test
+import pytest
 import math
 from astropy.io import fits
 from astropy.table import Table

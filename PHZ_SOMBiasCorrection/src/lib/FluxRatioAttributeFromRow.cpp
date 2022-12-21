@@ -24,7 +24,7 @@
 #include "ElementsKernel/Exception.h"
 #include "ElementsKernel/Logging.h"
 #include "ElementsKernel/Real.h"
-#include "PHZ_SOMBiasCorrection/SourceAttributes/FluxRatio.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 #include "SourceCatalog/PhotometryParsingException.h"
 #include "Table/CastVisitor.h"
 
@@ -76,7 +76,7 @@ FluxRatioAttributeFromRow::FluxRatioAttributeFromRow(
       error_column_index_ptr = column_info_ptr->find(ratio_map.second.second.second);
       if (error_column_index_ptr == nullptr) {
         throw Elements::Exception() << "Column info does not have the flux error column "
-                                    << color_map.second.second.second;
+                                    << ratio_map.second.second.second;
       }
       error_2_index = *(error_column_index_ptr);
     } else {
@@ -87,27 +87,25 @@ FluxRatioAttributeFromRow::FluxRatioAttributeFromRow(
 
     m_table_index_map[ratio_map.first] = make_pair(first_index_set, secon_index_set);
     // fill the shared pointer to the filter name vector
-    m_ratio_name_vector_ptr->push_back(color_map.first);
+    m_ratio_name_vector_ptr->push_back(ratio_map.first);
   }
 }
 
 FluxRatioAttributeFromRow::~FluxRatioAttributeFromRow() {}
 
-double FluxRatioAttributeFromRow::combineError(double err_1, double err_2) {
-  return std::sqrt(err_1 * err_1 + err_2 * err_2);
-}
 
-std::pair<double, double> FluxRatioAttributeFromRow::getFluxAndError(double flux_1, double err_1, double flux_2,
+
+std::pair<double, double> FluxRatioAttributeFromRow::getRatioAndError(double flux_1, double err_1, double flux_2,
                                                                   double err_2) {
-  double error = combineError(err_1, err_2)
+  double ratio = flux_1 / flux_2;
 
-  double ratio = std::log10(flux_1 / flux_2);
+  double error = err_1/flux_2 + err_2*flux_1/(flux_2*flux_2);
 
-  return std::make_pair(flux_1, flux_2);
+  return std::make_pair(ratio, error);
 }
 
 unique_ptr<SourceCatalog::Attribute> FluxRatioAttributeFromRow::createAttribute(const Euclid::Table::Row& row) {
-  vector<RatioErrorPair> ratio_vector{};
+  vector<FeatureErrorPair> ratio_vector{};
 
   for (auto& color_info : m_table_index_map) {
     Euclid::Table::Row::cell_type flux_1_cell = row[color_info.second.first.first];
@@ -145,11 +143,11 @@ unique_ptr<SourceCatalog::Attribute> FluxRatioAttributeFromRow::createAttribute(
     }
 
     auto combined = getRatioAndError(flux_1, error_1, flux_2, error_2);
-    ratio_vector.push_back(PHZ_SOMBiasCorrection::RatioErrorPair{combined.first, combined.second});
+    ratio_vector.push_back(PHZ_SOMBiasCorrection::FeatureErrorPair{combined.first, combined.second});
 
   }  // Eof for
 
-  unique_ptr<SourceCatalog::Attribute> ratio_ptr{new Color{m_ratio_name_vector_ptr, ratio_vector}};
+  unique_ptr<SourceCatalog::Attribute> ratio_ptr{new Feature{m_ratio_name_vector_ptr, ratio_vector}};
 
   return ratio_ptr;
 }

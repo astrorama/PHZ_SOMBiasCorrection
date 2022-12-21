@@ -17,13 +17,13 @@
  */
 
 /**
- * @file PHZ_SOMBiasCorrection/ColorCatalogConfig.h
+ * @file PHZ_SOMBiasCorrection/FeatureCatalogConfig.h
  * @date 07/06/17
  * @author fdubath
  */
 
-#ifndef _PHZ_SOM_BIAS_CORRECTION_COLORCATALOGCONFIG_H
-#define _PHZ_SOM_BIAS_CORRECTION_COLORCATALOGCONFIG_H
+#ifndef _PHZ_SOM_BIAS_CORRECTION_FEATURECATALOGCONFIG_H
+#define _PHZ_SOM_BIAS_CORRECTION_FEATURECATALOGCONFIG_H
 
 #include <vector>
 #include <string>
@@ -34,34 +34,36 @@ namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
 /**
- * @class ColorCatalogConfig
+ * @class FeatureCatalogConfig
  *
  * @brief
- * Configuration class for enabling computation of colors from the photometric catalog input
+ * Configuration class for enabling computation of colors and/or flux ratio from the photometric catalog input
  */
-class ColorCatalogConfig : public Configuration::Configuration {
+class FeatureCatalogConfig : public Configuration::Configuration {
 
 public:
 
   /**
    * @brief
-   * Construct a new ColorCatalogConfig
+   * Construct a new FeatureCatalogConfig
    *
    @param manager_id
    *    The id of the Config Manager the new object has to be assigned at
    */
-  ColorCatalogConfig(long manager_id);
+	FeatureCatalogConfig(long manager_id);
 
   /// Destructor
-  virtual ~ColorCatalogConfig() = default;
+  virtual ~FeatureCatalogConfig() = default;
 
   /**
    * @brief
-   * Returns the program options defined by the ColorCatalogConfig
+   * Returns the program options defined by the FeatureCatalogConfig
    *
    * @details
    * These options are:
    * - color-definition   : must follow <colorName>,<flux_1>,<error_1>,<flux_2>,<error_2>
+   * - flux-ratio-definition   : must follow <ratioName>,<flux_1>,<error_1>,<flux_2>,<error_2>
+   * - default-error : default error when the error column is missing
    */
   std::map<std::string, OptionDescriptionList> getProgramOptions() override;
 
@@ -83,12 +85,31 @@ public:
    */
   size_t getColorNumber();
 
+  /**
+    * @brief
+    * Get the number of Flux Ratio defined in the configuration inputs
+    *
+    * @return
+    *    The number of Flux Ratio
+    */
+  size_t getFluxRatioNumber();
+
+   /**
+     * @brief
+     * Get the total number of feature defined in the configuration inputs
+     *
+     * @return
+     *    The number of feature
+     */
+  size_t getFeatureNumber();
+
 
 private:
     
     size_t m_color_number;
+    size_t m_fluxratio_number;
 
-}; /* End of ColorCatalogConfig class */
+}; /* End of FeatureCatalogConfig class */
 
 } /* namespace PHZ_SOMBiasCorrection */
 } /* namespace Euclid */

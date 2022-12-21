@@ -17,7 +17,7 @@
  */
 
 /**
- * @file tests/src/Color_test.cpp
+ * @file tests/src/Feature_test.cpp
  * @date 14/06/2018
  * @author dubathf
  */
@@ -29,7 +29,7 @@
 #include "ElementsKernel/Exception.h"
 
 
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 
 using namespace Euclid::PHZ_SOMBiasCorrection;
 
@@ -39,90 +39,90 @@ BOOST_AUTO_TEST_SUITE (PdzCatalogConfig_test)
 
 //-----------------------------------------------------------------------------
 
-BOOST_AUTO_TEST_CASE( colorPair_test ) {
+BOOST_AUTO_TEST_CASE( featurePair_test ) {
 
-  ColorErrorPair testpair{21,33};
-  BOOST_CHECK_CLOSE(21,testpair.color,0.01);
+  FeatureErrorPair testpair{21,33};
+  BOOST_CHECK_CLOSE(21,testpair.feature,0.01);
   BOOST_CHECK_CLOSE(33,testpair.error,0.01);
 
-  ColorErrorPair otherTestPair{testpair};
-  BOOST_CHECK_CLOSE(21,otherTestPair.color,0.01);
+  FeatureErrorPair otherTestPair{testpair};
+  BOOST_CHECK_CLOSE(21,otherTestPair.feature,0.01);
   BOOST_CHECK_CLOSE(33,otherTestPair.error,0.01);
 
 }
 
 //-----------------------------------------------------------------------------
-BOOST_AUTO_TEST_CASE( colorConstructor_test ) {
+BOOST_AUTO_TEST_CASE( featureConstructor_test ) {
  // Nominal case
-  ColorErrorPair testpair_1{21,33};
-  ColorErrorPair testpair_2{31,43};
-  ColorErrorPair testpair_3{41,53};
-  std::vector<ColorErrorPair> color_vector{testpair_1,testpair_2,testpair_3};
+  FeatureErrorPair testpair_1{21,33};
+  FeatureErrorPair testpair_2{31,43};
+  FeatureErrorPair testpair_3{41,53};
+  std::vector<FeatureErrorPair> feature_vector{testpair_1,testpair_2,testpair_3};
 
   std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr {
        new std::vector<std::string> { "Filter_1", "Filter_2","Filter_3" } };
-  BOOST_CHECK_NO_THROW(Color(filter_name_vector_ptr,color_vector));
+  BOOST_CHECK_NO_THROW(Feature(filter_name_vector_ptr,feature_vector));
 
   // too few  filters
-  ColorErrorPair testpair_4{51,63};
-  std::vector<ColorErrorPair> color_vector_2{testpair_1,testpair_2,testpair_3,testpair_4};
-  BOOST_CHECK_THROW(Color(filter_name_vector_ptr, color_vector_2), Elements::Exception);
+  FeatureErrorPair testpair_4{51,63};
+  std::vector<FeatureErrorPair> feature_vector_2{testpair_1,testpair_2,testpair_3,testpair_4};
+  BOOST_CHECK_THROW(Feature(filter_name_vector_ptr, feature_vector_2), Elements::Exception);
 
   try{
-        Color(filter_name_vector_ptr, color_vector_2);
+        Feature(filter_name_vector_ptr, feature_vector_2);
     } catch (Elements::Exception& ex) {
-      BOOST_CHECK(ex.what() == "Color names vector " +std::to_string(filter_name_vector_ptr->size())+
-          " has different size than the values vector " +std::to_string( color_vector_2.size()));
+      BOOST_CHECK(ex.what() == "Feature names vector " +std::to_string(filter_name_vector_ptr->size())+
+          " has different size than the values vector " +std::to_string( feature_vector_2.size()));
     }
 
   //nullptr case
-  BOOST_CHECK_THROW(Color(nullptr, color_vector), Elements::Exception);
+  BOOST_CHECK_THROW(Feature(nullptr, feature_vector), Elements::Exception);
 
 
 }
 
 BOOST_AUTO_TEST_CASE( iterator_test ) {
-   ColorErrorPair testpair_1{21,33};
-   ColorErrorPair testpair_2{31,43};
-   ColorErrorPair testpair_3{41,53};
-   std::vector<ColorErrorPair> color_vector{testpair_1,testpair_2,testpair_3};
+   FeatureErrorPair testpair_1{21,33};
+   FeatureErrorPair testpair_2{31,43};
+   FeatureErrorPair testpair_3{41,53};
+   std::vector<FeatureErrorPair> feature_vector{testpair_1,testpair_2,testpair_3};
 
    std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr {
         new std::vector<std::string> { "Filter_1", "Filter_2","Filter_3" } };
-   Color test_color{filter_name_vector_ptr,color_vector};
+   Feature test_feature{filter_name_vector_ptr,feature_vector};
 
-   BOOST_CHECK_EQUAL(test_color.size(),3);
-   auto iter = test_color.begin();
-   BOOST_CHECK(iter==test_color.begin());
+   BOOST_CHECK_EQUAL(test_feature.size(),3);
+   auto iter = test_feature.begin();
+   BOOST_CHECK(iter==test_feature.begin());
    BOOST_CHECK_EQUAL(iter.Name(),"Filter_1");
-   BOOST_CHECK_CLOSE((*iter).color,21,0.01);
+   BOOST_CHECK_CLOSE((*iter).feature,21,0.01);
    BOOST_CHECK_CLOSE((*iter).error,33,0.01);
    ++iter;
    BOOST_CHECK_EQUAL(iter.Name(),"Filter_2");
-   BOOST_CHECK_CLOSE((*iter).color,31,0.01);
+   BOOST_CHECK_CLOSE((*iter).feature,31,0.01);
    BOOST_CHECK_CLOSE((*iter).error,43,0.01);
-   BOOST_CHECK(iter!=test_color.begin());
+   BOOST_CHECK(iter!=test_feature.begin());
    ++iter;
-   BOOST_CHECK(iter!=test_color.end());
+   BOOST_CHECK(iter!=test_feature.end());
    ++iter;
-   BOOST_CHECK(iter == test_color.end());
+   BOOST_CHECK(iter == test_feature.end());
 
 
 }
 
 BOOST_AUTO_TEST_CASE( find_test ) {
-   ColorErrorPair testpair_1{21,33};
-   ColorErrorPair testpair_2{31,43};
-   ColorErrorPair testpair_3{41,53};
-   std::vector<ColorErrorPair> color_vector{testpair_1,testpair_2,testpair_3};
+   FeatureErrorPair testpair_1{21,33};
+   FeatureErrorPair testpair_2{31,43};
+   FeatureErrorPair testpair_3{41,53};
+   std::vector<FeatureErrorPair> feature_vector{testpair_1,testpair_2,testpair_3};
 
    std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr {
         new std::vector<std::string> { "Filter_1", "Filter_2","Filter_3" } };
-   Color test_color{filter_name_vector_ptr,color_vector};
-   auto pair_ptr=test_color.find("Filter_2");
-   BOOST_CHECK_CLOSE(pair_ptr->color,31,0.01);
+   Feature test_feature{filter_name_vector_ptr,feature_vector};
+   auto pair_ptr=test_feature.find("Filter_2");
+   BOOST_CHECK_CLOSE(pair_ptr->feature,31,0.01);
    BOOST_CHECK_CLOSE(pair_ptr->error,43,0.01);
-   auto pair_ptr_null=test_color.find("Filter_100");
+   auto pair_ptr_null=test_feature.find("Filter_100");
    BOOST_CHECK(pair_ptr_null==nullptr);
 
 

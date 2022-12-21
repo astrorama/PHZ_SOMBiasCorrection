@@ -23,7 +23,7 @@
 #include "ElementsKernel/Logging.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/SOMTrainingConfig.h"
-#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/FeatureCatalogConfig.h"
 
 
 namespace po = boost::program_options;
@@ -42,7 +42,7 @@ static const std::string TRAINING_ITERATION_NUMBER {"training-iteration-nb"};
 
 SOMTrainingConfig::SOMTrainingConfig(long manager_id) : Configuration(manager_id) {
   auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
-  manager.registerConfiguration<ColorCatalogConfig>();
+  manager.registerConfiguration<FeatureCatalogConfig>();
   manager.registerDependency<Euclid::Configuration::CatalogConfig, SOMTrainingConfig >();
 }
 

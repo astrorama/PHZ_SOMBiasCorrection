@@ -16,8 +16,8 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef ATTRIBUTE_FLUXRATIO_H_
-#define ATTRIBUTE_FLUXRATIO_H_
+#ifndef ATTRIBUTE_FEATURE_H_
+#define ATTRIBUTE_FEATURE_H_
 
 #include <memory>
 #include <vector>
@@ -32,15 +32,15 @@ namespace Euclid {
 namespace PHZ_SOMBiasCorrection {
 
 
-struct RatioErrorPair {
-  double ratio;
+struct FeatureErrorPair {
+  double feature;
   double error;
-  RatioErrorPair(double set_ratio, double set_error);
-  RatioErrorPair(const RatioErrorPair&) = default;
+  FeatureErrorPair(double set_feature, double set_error);
+  FeatureErrorPair(const FeatureErrorPair&) = default;
 };
 
 
-class  FluxRatio: public SourceCatalog::Attribute {
+class  Feature: public SourceCatalog::Attribute {
 
 public:
 
@@ -48,41 +48,41 @@ public:
    * Iterator for the photometry flux and error values. See the Photometry_test to see
    * how this can be used to iterate through the flux and error the different filters.
    */
-  class RatioConstIterator : public std::iterator<std::forward_iterator_tag,
-      const RatioErrorPair> {
+  class FeatureConstIterator : public std::iterator<std::forward_iterator_tag,
+      const FeatureErrorPair> {
   public:
-	  RatioConstIterator(const std::vector<std::string>::const_iterator& names_iter,
-                            const std::vector<RatioErrorPair>::const_iterator& values_iter);
-	  RatioConstIterator& operator++();
+    FeatureConstIterator(const std::vector<std::string>::const_iterator& names_iter,
+                            const std::vector<FeatureErrorPair>::const_iterator& values_iter);
+    FeatureConstIterator& operator++();
     reference operator*();
-    bool operator==(const RatioConstIterator& other) const;
-    bool operator!=(const RatioConstIterator& other) const;
+    bool operator==(const FeatureConstIterator& other) const;
+    bool operator!=(const FeatureConstIterator& other) const;
     const std::string& Name() const;
   private:
     std::vector<std::string>::const_iterator m_names_iter;
-    std::vector<RatioErrorPair>::const_iterator m_values_iter;
+    std::vector<FeatureErrorPair>::const_iterator m_values_iter;
   };
-  typedef RatioConstIterator const_iterator;
+  typedef FeatureConstIterator const_iterator;
 
 
 
-  FluxRatio(std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr,
-      std::vector<RatioErrorPair> value_vector) :
+  Feature(std::shared_ptr<std::vector<std::string>> filter_name_vector_ptr,
+      std::vector<FeatureErrorPair> value_vector) :
       m_filter_name_vector_ptr(filter_name_vector_ptr), m_value_vector(
           std::move(value_vector)) {
     if (m_filter_name_vector_ptr == nullptr) {
-      throw Elements::Exception() << "Flux Ratio names vector pointer is null";
+      throw Elements::Exception() << "Feature names vector pointer is null";
     }
     // Only check the size, but not the consistency
     if (m_filter_name_vector_ptr->size() != m_value_vector.size()) {
       throw Elements::Exception()
-          << "Flux Ratio names vector " +std::to_string(m_filter_name_vector_ptr->size())+
+          << "Feature names vector " +std::to_string(m_filter_name_vector_ptr->size())+
           " has different size than the values vector " +std::to_string( m_value_vector.size());
     }
   }
 
   /// default destructor
-  virtual ~FluxRatio() {
+  virtual ~Feature() {
   }
 
   const_iterator begin() const {
@@ -97,14 +97,14 @@ public:
 
   /**
    * @brief
-   * Return the size of the FluxRatio map
+   * Return the size of the feature map
    */
   std::size_t size() const {
     return m_filter_name_vector_ptr->size();
   }
 
   /**
-   * @brief Return a photometry measurement through the specified filter.
+   * @brief Return a feature through its name.
    *  The current implementation of this method is relatively slow as it
    *  is not expected to be used very intensively.
    * @param filter_name
@@ -112,7 +112,7 @@ public:
    * @return
    *  A pair containing a value and the corresponding error
    */
-  std::unique_ptr<RatioErrorPair> find(std::string name) const;
+  std::unique_ptr<FeatureErrorPair> find(std::string name) const;
 
 private:
 
@@ -120,7 +120,7 @@ private:
   std::shared_ptr<std::vector<std::string>> m_filter_name_vector_ptr;
 
   /// The photometry map
-  std::vector<RatioErrorPair> m_value_vector;
+  std::vector<FeatureErrorPair> m_value_vector;
 
 };
 
@@ -128,4 +128,4 @@ private:
 } /* namespace PHZ_SOMBiasCorrection */
 } // end of namespace Euclid
 
-#endif /* ATTRIBUTE_FLUXRATIO_H_ */
+#endif /* ATTRIBUTE_FEATURE_H_ */

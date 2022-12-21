@@ -53,9 +53,9 @@
 #include "SourceCatalog/Attribute.h"
 #include "SourceCatalog/CatalogFromTable.h"
 #include "SourceCatalog/SourceAttributes/Pdf.h"
-#include "PHZ_SOMBiasCorrection/SourceAttributes/Color.h"
+#include "PHZ_SOMBiasCorrection/SourceAttributes/Feature.h"
 #include "PHZ_SOMBiasCorrection/SourceAttributes/ColorAttributeFromRow.h"
-#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/FeatureCatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/serializeSOMPdf.h"
 #include "PHZ_SOMBiasCorrection/ArchiveFormat.h"
 
@@ -103,12 +103,12 @@ static constexpr int max_size = 30;
  *   - output the results
  */
 void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std::string, variable_value>&) {
-    size_t color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
+    size_t feature_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::FeatureCatalogConfig>().getFeatureNumber();
     auto input_som =  config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getInputSOMFileName();
     logger.info("Reading the SOM from :" + input_som);
     auto som = Euclid::PHZ_SOMBiasCorrection::somImport(input_som);
-    if (som.getDimensions() != color_number) {
-      throw Elements::Exception() << "The number of colors " << color_number << " is not compatible with the SOM dimension "
+    if (som.getDimensions() != feature_number) {
+      throw Elements::Exception() << "The number of feature " << feature_number << " is not compatible with the SOM dimension "
                                   << som.getDimensions();
     }
 
@@ -158,9 +158,9 @@ public:
     auto& config_manager = Euclid::Configuration::ConfigManager::getInstance(config_manager_id);
     config_manager.initialize(args);
 
-    size_t  color_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ColorCatalogConfig>().getColorNumber();
-    if (color_number < min_size || color_number > max_size) {
-      throw Elements::Exception() << "The number of colors (" << color_number
+    size_t  feature_number = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::FeatureCatalogConfig>().getFeatureNumber();
+    if (feature_number < min_size || feature_number > max_size) {
+      throw Elements::Exception() << "The number of feature (" << feature_number
                                   << ") is not compatible with the expected number (["
                                   << min_size <<";"<< max_size << ")";
     }

@@ -23,7 +23,7 @@
 #include "ElementsKernel/Logging.h"
 #include "Configuration/CatalogConfig.h"
 #include "PHZ_SOMBiasCorrection/ProjectCatalogConfig.h"
-#include "PHZ_SOMBiasCorrection/ColorCatalogConfig.h"
+#include "PHZ_SOMBiasCorrection/FeatureCatalogConfig.h"
 
 
 
@@ -43,7 +43,7 @@ static const std::string OUTPUT_CATALOG_NAME {"output-cell-catalog"};
 ProjectCatalogConfig::ProjectCatalogConfig(long manager_id) : Configuration(manager_id) {
   auto& manager = Euclid::Configuration::ConfigManager::getInstance(manager_id);
 
-  manager.registerConfiguration<ColorCatalogConfig>();
+  manager.registerConfiguration<FeatureCatalogConfig>();
   manager.registerDependency<Euclid::Configuration::CatalogConfig, ProjectCatalogConfig >();
 }
 
