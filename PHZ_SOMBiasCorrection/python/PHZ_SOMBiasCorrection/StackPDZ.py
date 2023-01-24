@@ -155,5 +155,5 @@ def mainMethod(args):# Read and check input
     
     if os.path.exists(output_cat):
         os.remove(output_cat)
-    hdus_ref.writeto(output_cat)
+    hdul.writeto(output_cat)
 
