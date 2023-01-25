@@ -139,12 +139,15 @@ SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(
 
 void specZGridFitsExport(
     const std::string& filename,
+    const std::string& hduname,
     const SOM::SOMProjector::ProjectGrid<std::pair<double, double>>& grid) {
   // get the writer based on the extention
   std::unique_ptr<Table::TableWriter> writer{};
   if (filename.find(".fits") != std::string::npos ||
       filename.find(".FITS") != std::string::npos) {
     writer = Euclid::make_unique<Table::FitsWriter>(filename, true);
+    static_cast<Table::FitsWriter*>(writer.get())->setHduName(hduname);
+    
   } else {
     writer = Euclid::make_unique<Table::AsciiWriter>(filename);
   }

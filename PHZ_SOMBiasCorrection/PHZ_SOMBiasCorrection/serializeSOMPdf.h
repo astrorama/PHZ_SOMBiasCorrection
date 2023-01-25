@@ -32,7 +32,7 @@ std::pair<long, long> splitBiasId(long bias_id);
 
 SOM::SOMProjector::ProjectGrid<std::vector<double>> pdfGridFitsImport(const std::string& filename);
 
-void specZGridFitsExport(const std::string& filename, const SOM::SOMProjector::ProjectGrid<std::pair<double, double>>& grid);
+void specZGridFitsExport(const std::string& filename, const std::string& hduname, const SOM::SOMProjector::ProjectGrid<std::pair<double, double>>& grid);
 
 }  // namespace PHZ_SOMBiasCorrection
 }  // namespace Euclid

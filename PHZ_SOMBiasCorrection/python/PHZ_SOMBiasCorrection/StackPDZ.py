@@ -145,9 +145,15 @@ def mainMethod(args):# Read and check input
     
     logger.info('# Writing the catalog : {}'.format(output_cat))
     t = createOutputTable(som_dim_1, som_dim_2, res, out_cell_id_column, out_pdf_column)
+    
+    hdul = fits.hdulist
     t.meta['WLMETHOD'] = args.weight_method_name
+    
+    hdu = fits.PrimaryHDU()
+    hdul = fits.HDUList([hdu, fits.BinTableHDU(t)])
+    hdul[1].name="CO_ADDED"
     
     if os.path.exists(output_cat):
         os.remove(output_cat)
-    t.write(output_cat, format='fits') 
+    hdul.writeto(output_cat)
 

@@ -139,7 +139,8 @@ void compute(Euclid::Configuration::ConfigManager& config_manager, std::map<std:
 
     auto output_name = config_manager.getConfiguration<Euclid::PHZ_SOMBiasCorrection::ComputeSomMeanSpecZConfig>().getOutputSpecZCatalogName();
     logger.info("Save the  mean spec Z to :" + output_name);
-    Euclid::PHZ_SOMBiasCorrection::specZGridFitsExport(output_name, projected_grid);
+    std::string hdu_name = "MEAN_SPEC_Z";
+    Euclid::PHZ_SOMBiasCorrection::specZGridFitsExport(output_name, hdu_name, projected_grid);
 
 
 }
