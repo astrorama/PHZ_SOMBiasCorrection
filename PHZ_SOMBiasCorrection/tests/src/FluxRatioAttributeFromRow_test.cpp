@@ -24,6 +24,8 @@
 
 #include "PHZ_SOMBiasCorrection/SourceAttributes/FluxRatioAttributeFromRow.h"
 
+#include <cstdint>  // for std::int64_t
+
 #include <boost/test/unit_test.hpp>
 #include <memory>
 #include <string>
