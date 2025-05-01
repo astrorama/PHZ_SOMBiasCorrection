@@ -11,3 +11,4 @@
 /build.*
 /sonar-project.properties
 __pycache__
+*~

@@ -93,6 +93,15 @@ public:
     *    The number of Flux Ratio
     */
   size_t getFluxRatioNumber();
+  
+    /**
+    * @brief
+    * Get the number of Luptitude defined in the configuration inputs
+    *
+    * @return
+    *    The number of Luptitude
+    */
+  size_t getLuptitudeNumber();
 
    /**
      * @brief
@@ -108,6 +117,7 @@ private:
     
     size_t m_color_number;
     size_t m_fluxratio_number;
+    size_t m_luptitude_number;
 
 }; /* End of FeatureCatalogConfig class */
 

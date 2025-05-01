@@ -122,7 +122,9 @@ elements_add_unit_test(FluxRatioAttributeFromRow_test tests/src/FluxRatioAttribu
                      LINK_LIBRARIES PHZ_SOMBiasCorrection
                      TYPE Boost)                             
                           
-
+elements_add_unit_test(LuptitudeAttributeFromRow_test tests/src/LuptitudeAttributeFromRow_test.cpp
+                     LINK_LIBRARIES PHZ_SOMBiasCorrection
+                     TYPE Boost)  
 
 
 
